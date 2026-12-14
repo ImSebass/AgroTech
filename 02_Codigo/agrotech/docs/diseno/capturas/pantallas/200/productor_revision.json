@@ -1,0 +1,62 @@
+{
+  "productor_01_inicio": {
+    "accesibilidad": [],
+    "desbordes": []
+  },
+  "productor_02_productos": {
+    "accesibilidad": [],
+    "desbordes": []
+  },
+  "productor_03_editar_producto": {
+    "accesibilidad": [],
+    "desbordes": []
+  },
+  "productor_04_publicar": {
+    "accesibilidad": [],
+    "desbordes": []
+  },
+  "productor_05_pedidos": {
+    "accesibilidad": [],
+    "desbordes": []
+  },
+  "productor_06_pedido": {
+    "accesibilidad": [],
+    "desbordes": []
+  },
+  "productor_07_chat": {
+    "accesibilidad": [],
+    "desbordes": []
+  },
+  "productor_08_reportar": {
+    "accesibilidad": [],
+    "desbordes": []
+  },
+  "productor_09_ventas": {
+    "accesibilidad": [],
+    "desbordes": []
+  },
+  "productor_10_mensajes": {
+    "accesibilidad": [],
+    "desbordes": []
+  },
+  "productor_11_avisos": {
+    "accesibilidad": [],
+    "desbordes": []
+  },
+  "productor_12_cuenta": {
+    "accesibilidad": [],
+    "desbordes": []
+  },
+  "productor_13_perfil": {
+    "accesibilidad": [],
+    "desbordes": []
+  },
+  "productor_14_privacidad": {
+    "accesibilidad": [],
+    "desbordes": []
+  },
+  "productor_15_mis_reportes": {
+    "accesibilidad": [],
+    "desbordes": []
+  }
+}

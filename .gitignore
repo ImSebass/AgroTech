@@ -1,0 +1,38 @@
+# Dependencias
+node_modules/
+
+# Variables de entorno y credenciales (nunca se suben)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.jks
+*.keystore
+*firebase-adminsdk*.json
+fcm-credenciales*.json
+google-services.json
+
+# Compilaciones y artefactos
+*.apk
+*.aab
+dist/
+web-build/
+coverage/
+
+# Registros y temporales
+*.log
+npm-debug.log*
+*.tmp
+
+# Sistema operativo y editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Configuración local de asistentes y agentes
+.claude/
+.agents/
+.gemini/

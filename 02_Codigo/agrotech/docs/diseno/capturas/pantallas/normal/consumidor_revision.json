@@ -1,0 +1,78 @@
+{
+  "consumidor_01_bienvenida": {
+    "accesibilidad": [],
+    "desbordes": []
+  },
+  "consumidor_02_registro_tipo": {
+    "accesibilidad": [],
+    "desbordes": []
+  },
+  "consumidor_03_registro_datos": {
+    "accesibilidad": [],
+    "desbordes": []
+  },
+  "consumidor_04_iniciar_sesion": {
+    "accesibilidad": [],
+    "desbordes": []
+  },
+  "consumidor_05_recuperar": {
+    "accesibilidad": [],
+    "desbordes": []
+  },
+  "consumidor_06_catalogo": {
+    "accesibilidad": [],
+    "desbordes": []
+  },
+  "consumidor_07_producto": {
+    "accesibilidad": [],
+    "desbordes": []
+  },
+  "consumidor_08_opiniones_productor": {
+    "accesibilidad": [],
+    "desbordes": []
+  },
+  "consumidor_09_reportar": {
+    "accesibilidad": [],
+    "desbordes": []
+  },
+  "consumidor_10_carrito": {
+    "accesibilidad": [],
+    "desbordes": []
+  },
+  "consumidor_11_pedidos": {
+    "accesibilidad": [],
+    "desbordes": []
+  },
+  "consumidor_12_pedido": {
+    "accesibilidad": [],
+    "desbordes": []
+  },
+  "consumidor_13_chat": {
+    "accesibilidad": [],
+    "desbordes": []
+  },
+  "consumidor_14_mensajes": {
+    "accesibilidad": [],
+    "desbordes": []
+  },
+  "consumidor_15_cuenta": {
+    "accesibilidad": [],
+    "desbordes": []
+  },
+  "consumidor_16_perfil": {
+    "accesibilidad": [],
+    "desbordes": []
+  },
+  "consumidor_17_avisos": {
+    "accesibilidad": [],
+    "desbordes": []
+  },
+  "consumidor_18_privacidad": {
+    "accesibilidad": [],
+    "desbordes": []
+  },
+  "consumidor_19_mis_reportes": {
+    "accesibilidad": [],
+    "desbordes": []
+  }
+}

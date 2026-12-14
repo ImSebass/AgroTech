@@ -1,0 +1,98 @@
+# AGRO-14 — Pruebas de sistema automatizadas (caja negra) con Playwright Test.
+# Ejecuta CP-01…CP-19 contra la API real (HTTP + WebSocket) y la app web compilada en Chromium con tamaño de teléfono.
+#   · Pull request hacia main (puerta de liberación), cada noche y a demanda.
+#   · A demanda también contra un servidor desplegado: indique la URL en "api_url" (staging o producción).
+# Artefactos: informe HTML con trazas, JUnit y la matriz de trazabilidad resultados/informe-cp.md (sin el buzón de correos
+# de prueba, SEG-07). Acciones fijadas por SHA completo (SEG-18).
+# Runner fijado en ubuntu-24.04: Playwright 1.56.0 no admitía Chromium en Ubuntu 26.04, la imagen de ubuntu-latest desde
+# noviembre de 2026 (AT-03-002, D-01). Con Playwright 1.65.2 (AT-04-002) se mantiene en 24.04, como ci.yml: el cambio de
+# runner se decide aparte y se verifica en GitHub.
+name: Pruebas de sistema (E2E)
+
+on:
+  push:
+    # Solo ramas de trabajo de la orquestación (POLITICA_RAMAS); develop y main siguen por PR, cron y a demanda.
+    branches: ['work/at-*']
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: '0 7 * * *' # 02:00 en Colombia
+  workflow_dispatch:
+    inputs:
+      api_url:
+        description: 'URL de una API desplegada (vacío = levantar todo en el runner)'
+        required: false
+        default: ''
+
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    name: Playwright (API + interfaz)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgis/postgis:17-3.5
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: agrotech_e2e
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      CI: true
+      E2E_DATABASE_URL: postgres://postgres:postgres@localhost:5432/agrotech_e2e
+      E2E_API_URL: ${{ inputs.api_url }}
+      E2E_WOMPI_SECRETO_EVENTOS: ${{ inputs.api_url && secrets.E2E_WOMPI_SECRETO_EVENTOS || '' }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            02_Codigo/agrotech/api/package-lock.json
+            02_Codigo/agrotech/app/package-lock.json
+            02_Codigo/agrotech/e2e/package-lock.json
+      - name: Dependencias
+        run: |
+          npm ci --prefix 02_Codigo/agrotech/api
+          npm ci --prefix 02_Codigo/agrotech/app
+          npm ci --prefix 02_Codigo/agrotech/e2e
+      - name: Lint de las pruebas de sistema (CAL-05)
+        working-directory: 02_Codigo/agrotech/e2e
+        run: npm run lint
+      - name: Navegador Chromium
+        working-directory: 02_Codigo/agrotech/e2e
+        run: npx playwright install --with-deps chromium
+      - name: Preparar entorno (migraciones y app web)
+        if: ${{ !inputs.api_url }}
+        working-directory: 02_Codigo/agrotech/e2e
+        run: npm run preparar
+      - name: Ejecutar CP-01…CP-19
+        working-directory: 02_Codigo/agrotech/e2e
+        run: npx playwright test ${{ inputs.api_url && '--project=api' || '' }}
+      - name: Matriz de trazabilidad en el resumen
+        if: always()
+        run: cat 02_Codigo/agrotech/e2e/resultados/informe-cp.md >> "$GITHUB_STEP_SUMMARY" || true
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2 (Node 24; AT-04-002, CI-NODE20)
+        if: always()
+        with:
+          name: informe-pruebas-sistema
+          path: |
+            02_Codigo/agrotech/e2e/informe-html
+            02_Codigo/agrotech/e2e/resultados
+            !02_Codigo/agrotech/e2e/resultados/buzon/
+            !02_Codigo/agrotech/e2e/resultados/buzon/**
+          retention-days: 30

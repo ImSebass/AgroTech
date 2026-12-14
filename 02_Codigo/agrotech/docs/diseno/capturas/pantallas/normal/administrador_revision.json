@@ -1,0 +1,30 @@
+{
+  "administrador_01_panel": {
+    "accesibilidad": [],
+    "desbordes": []
+  },
+  "administrador_02_reportes": {
+    "accesibilidad": [],
+    "desbordes": []
+  },
+  "administrador_03_revisar_reporte": {
+    "accesibilidad": [],
+    "desbordes": []
+  },
+  "administrador_04_usuarios": {
+    "accesibilidad": [],
+    "desbordes": []
+  },
+  "administrador_05_usuario": {
+    "accesibilidad": [],
+    "desbordes": []
+  },
+  "administrador_06_supresiones": {
+    "accesibilidad": [],
+    "desbordes": []
+  },
+  "administrador_07_bitacora": {
+    "accesibilidad": [],
+    "desbordes": []
+  }
+}

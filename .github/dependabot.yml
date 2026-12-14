@@ -1,0 +1,27 @@
+# Actualizaciones de dependencias (función gratuita de GitHub). Semanales y limitadas para no saturar la cola de PR.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /02_Codigo/agrotech/api
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    labels: [dependencias, api]
+  - package-ecosystem: npm
+    directory: /02_Codigo/agrotech/app
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    labels: [dependencias, app]
+  - package-ecosystem: npm
+    directory: /02_Codigo/agrotech/e2e
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    labels: [dependencias, pruebas]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    labels: [dependencias, ci]
