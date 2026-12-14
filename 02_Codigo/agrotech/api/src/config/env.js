@@ -1,7 +1,9 @@
 'use strict';
 
 const path = require('node:path');
-const { validarCorreo, autoMigrar, limitesDesdeEntorno, validarWompi } = require('./politicas');
+const {
+  validarCorreo, validarRemitente, autoMigrar, limitesDesdeEntorno, validarWompi, saltosProxy, validarFotos,
+} = require('./politicas');
 const { urlApiPorAmbiente } = require('../modules/pagos/wompi');
 
 require('dotenv').config({ path: path.resolve(__dirname, '../../.env'), quiet: true });
@@ -43,6 +45,12 @@ const config = Object.freeze({
   // Interfaz de escucha. Sin valor, todas (el teléfono de desarrollo entra por la Wi-Fi; en AWS, el balanceador).
   // Las pruebas de sistema usan 127.0.0.1: su secreto JWT es público y no deben quedar a la vista de la red local.
   host: process.env.HOST || undefined,
+  // O-6: proxies de confianza delante de la API (0 = ninguno, 1 = el balanceador del alojamiento).
+  trustProxy: saltosProxy(process.env.TRUST_PROXY),
+  // O-5: el servidor mantiene las conexiones inactivas más que el proxy (60 s en la mayoría), para evitar ECONNRESET.
+  keepAliveMs: toInt('KEEPALIVE_MS', process.env.KEEPALIVE_MS, 65_000),
+  // B-10: HSTS solo en producción (el HTTPS lo termina el proxy del alojamiento).
+  hsts: NODE_ENV === 'production',
   databaseUrl: isTest
     ? required('DATABASE_URL_TEST', process.env.DATABASE_URL_TEST)
     : required('DATABASE_URL', process.env.DATABASE_URL),
@@ -62,10 +70,13 @@ const config = Object.freeze({
     versionAvisoPrivacidad: process.env.AVISO_PRIVACIDAD_VERSION || '1.0',
   }),
   fotos: Object.freeze({
-    // "local" (desarrollo y pruebas) o "s3" (AWS, AGRO-16). Misma interfaz en ambos drivers.
+    // "local" (desarrollo y pruebas) o "s3" (Amazon S3 o compatible, AGRO-16). Misma interfaz en ambos drivers.
     driver: unoDe('FOTOS_DRIVER', process.env.FOTOS_DRIVER || 'local', ['local', 's3']),
     s3Bucket: process.env.FOTOS_S3_BUCKET || '',
-    s3Region: process.env.AWS_REGION || 'us-east-1',
+    // AT-11-001: servicio compatible con S3 (p. ej. Cloudflare R2: https://<cuenta>.r2.cloudflarestorage.com, región "auto").
+    // Vacío = Amazon S3. Las credenciales las lee el SDK de AWS_ACCESS_KEY_ID y AWS_SECRET_ACCESS_KEY (o del rol en EC2).
+    s3Endpoint: (process.env.FOTOS_S3_ENDPOINT || '').replace(/\/$/, ''),
+    s3Region: process.env.FOTOS_S3_REGION || process.env.AWS_REGION || (process.env.FOTOS_S3_ENDPOINT ? 'auto' : 'us-east-1'),
     dir: process.env.FOTOS_DIR
       ? path.resolve(process.env.FOTOS_DIR)
       : path.resolve(__dirname, isTest ? '../../tmp/fotos-pruebas' : '../../uploads'),
@@ -95,15 +106,19 @@ const config = Object.freeze({
   }),
   // CU-08, CU-18, CU-20: correo saliente. "memoria" en pruebas automáticas; "consola" en desarrollo.
   correo: Object.freeze({
-    driver: unoDe('CORREO_DRIVER', process.env.CORREO_DRIVER || (isTest ? 'memoria' : 'consola'), ['consola', 'archivo', 'memoria', 'smtp']),
+    driver: unoDe('CORREO_DRIVER', process.env.CORREO_DRIVER || (isTest ? 'memoria' : 'consola'), ['consola', 'archivo', 'memoria', 'smtp', 'resend']),
     dir: process.env.CORREO_DIR ? path.resolve(process.env.CORREO_DIR) : '',
     remitente: process.env.CORREO_REMITENTE || 'AgroTech <no-responder@agrotech.co>',
     smtpUrl: process.env.CORREO_SMTP_URL || '',
+    // AT-11-001: llave de la API HTTPS de Resend (CORREO_DRIVER=resend). Secreta: solo en el alojamiento.
+    apiKey: process.env.CORREO_API_KEY || '',
   }),
   // CU-08: vigencia del código de recuperación y número de intentos.
   recuperacion: Object.freeze({ minutosVigencia: 15, intentosMaximos: 3, segundosEntreEnvios: 60 }),
-  // RF-16a: ruta al JSON de la cuenta de servicio de Firebase (FCM HTTP v1). Vacía = avisos push desactivados.
+  // RF-16a: cuenta de servicio de Firebase (FCM HTTP v1): ruta a un archivo secreto o su contenido (JSON o base64).
+  // Sin ninguna, los avisos push quedan desactivados.
   fcmCredenciales: process.env.FCM_CREDENCIALES || '',
+  fcmCredencialesJson: process.env.FCM_CREDENCIALES_JSON || '',
   horasCancelacionAutomatica: toInt('HORAS_CANCELACION', process.env.HORAS_CANCELACION, 48),
   migrationsDir: process.env.MIGRATIONS_DIR
     ? path.resolve(process.env.MIGRATIONS_DIR)
@@ -115,8 +130,14 @@ const config = Object.freeze({
 });
 
 // SEG-07: en producción el arranque falla si el correo no puede salir.
-validarCorreo({ entorno: NODE_ENV, driver: config.correo.driver, smtpUrl: config.correo.smtpUrl });
+validarCorreo({
+  entorno: NODE_ENV, driver: config.correo.driver, smtpUrl: config.correo.smtpUrl, apiKey: config.correo.apiKey,
+});
+// AT-11-001: en producción el remitente se declara (el valor por defecto es de un dominio ajeno).
+validarRemitente({ entorno: NODE_ENV, remitente: process.env.CORREO_REMITENTE });
 // AT-05-002: en producción los pagos en línea necesitan su configuración completa y del mismo ambiente.
 validarWompi({ entorno: NODE_ENV, wompi: config.wompi });
+// AT-11-001: en producción, fotos en un disco persistente declarado o en S3 o compatible con URL pública https.
+validarFotos({ entorno: NODE_ENV, fotos: config.fotos, dirDeclarado: Boolean(process.env.FOTOS_DIR) });
 
 module.exports = config;

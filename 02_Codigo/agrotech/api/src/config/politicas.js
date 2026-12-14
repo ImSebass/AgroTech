@@ -7,14 +7,28 @@
 
 /**
  * SEG-07: en producción el correo debe salir de verdad (CU-08 recuperación, CU-18 y CU-20 avisos).
- * Los drivers de desarrollo (consola, archivo, memoria) o un SMTP sin URL hacen fallar el arranque.
+ * Los drivers de desarrollo (consola, archivo, memoria), un SMTP sin URL o Resend sin llave hacen fallar el arranque.
+ * AT-11-001: "resend" (API HTTPS) para los alojamientos que bloquean la salida SMTP, como Render Free.
  */
-function validarCorreo({ entorno, driver, smtpUrl }) {
+function validarCorreo({ entorno, driver, smtpUrl, apiKey }) {
   if (entorno !== 'production') return;
-  if (driver !== 'smtp') {
-    throw new Error(`En producción CORREO_DRIVER debe ser "smtp" (es "${driver}"): los usuarios no recibirían los códigos de recuperación.`);
+  if (driver !== 'smtp' && driver !== 'resend') {
+    throw new Error(`En producción CORREO_DRIVER debe ser "smtp" o "resend" (es "${driver}"): los usuarios no recibirían los códigos de recuperación.`);
   }
-  if (!smtpUrl) throw new Error('En producción CORREO_SMTP_URL es obligatoria con CORREO_DRIVER=smtp.');
+  if (driver === 'smtp' && !smtpUrl) throw new Error('En producción CORREO_SMTP_URL es obligatoria con CORREO_DRIVER=smtp.');
+  if (driver === 'resend' && !apiKey) throw new Error('En producción CORREO_API_KEY es obligatoria con el correo por API HTTPS.');
+}
+
+/**
+ * AT-11-001: el remitente por defecto (no-responder@agrotech.co) es de un dominio que AgroTech no controla. En producción
+ * hay que declarar CORREO_REMITENTE con una dirección de un dominio o buzón propio; si no, los avisos fallarían SPF/DKIM o
+ * suplantarían a un tercero. Se exige una dirección con @ (con o sin nombre visible: «AgroTech <x@dominio>»).
+ */
+function validarRemitente({ entorno, remitente }) {
+  if (entorno !== 'production') return;
+  if (!remitente || !/@[^@\s<>]+\.[^@\s<>]+>?\s*$/.test(remitente.trim())) {
+    throw new Error('En producción CORREO_REMITENTE es obligatoria: una dirección de un dominio o buzón propio (p. ej. «AgroTech <avisos@dominio-propio>»).');
+  }
 }
 
 /**
@@ -104,4 +118,67 @@ function validarWompi({ entorno, wompi }) {
   }
 }
 
-module.exports = { validarCorreo, autoMigrar, limitesDesdeEntorno, LIMITES_PRODUCCION, validarWompi };
+/**
+ * AT-11-001 (O-6): número de proxies de confianza delante de la API (TRUST_PROXY). Lo usan Express (`trust proxy`) y el
+ * WebSocket (`ipDe`) para calcular la IP del cliente, que es la clave de los límites por IP (SEG-03).
+ * 0 = la API recibe las conexiones directamente; 1 = un proxy (balanceador del alojamiento), el valor por defecto.
+ * Un valor mayor que los proxies reales permitiría falsificar la IP con X-Forwarded-For: se fija a la topología real.
+ */
+function saltosProxy(valor) {
+  if (valor === undefined || valor === '') return 1;
+  const n = Number.parseInt(valor, 10);
+  if (!Number.isInteger(n) || n < 0 || n > 5 || String(n) !== String(valor).trim()) {
+    throw new Error('La variable TRUST_PROXY debe ser un entero entre 0 y 5 (número de proxies delante de la API).');
+  }
+  return n;
+}
+
+const HTTPS = /^https:\/\/[^\s/]+/;
+
+/**
+ * AT-11-001: fotos en producción. El disco de los contenedores gratuitos suele ser efímero (se borra en cada despliegue o
+ * reinicio): con el driver local hace falta declarar un disco persistente (FOTOS_DIR). Con S3 o un servicio compatible
+ * (FOTOS_S3_ENDPOINT, p. ej. Cloudflare R2) hacen falta el bucket y la URL pública por https.
+ */
+function validarFotos({ entorno, fotos, dirDeclarado }) {
+  if (entorno !== 'production') return;
+  if (fotos.driver === 'local') {
+    if (!dirDeclarado) {
+      throw new Error('En producción FOTOS_DRIVER=local exige FOTOS_DIR en un disco persistente. Sin disco persistente, use FOTOS_DRIVER=s3 (S3 o compatible).');
+    }
+    return;
+  }
+  if (!fotos.s3Bucket) throw new Error('En producción FOTOS_DRIVER=s3 exige FOTOS_S3_BUCKET.');
+  if (fotos.s3Endpoint && !HTTPS.test(fotos.s3Endpoint)) throw new Error('En producción FOTOS_S3_ENDPOINT debe usar https.');
+  if (fotos.s3Endpoint && !fotos.urlBase) {
+    throw new Error('Con FOTOS_S3_ENDPOINT es obligatoria FOTOS_URL_BASE (URL pública de lectura del bucket).');
+  }
+  if (fotos.urlBase && !HTTPS.test(fotos.urlBase)) throw new Error('En producción FOTOS_URL_BASE debe usar https.');
+}
+
+/**
+ * AT-11-001 (B-8): credenciales de FCM. FCM_CREDENCIALES es la ruta a un archivo secreto; FCM_CREDENCIALES_JSON, el
+ * contenido (JSON o JSON en base64) para los alojamientos que solo ofrecen variables de entorno. Solo una de las dos.
+ * Los mensajes nunca incluyen el valor.
+ */
+function credencialesFcm({ ruta, contenido, leerArchivo }) {
+  if (ruta && contenido) throw new Error('Defina FCM_CREDENCIALES o FCM_CREDENCIALES_JSON, no las dos.');
+  if (!ruta && !contenido) return null;
+  let texto = ruta ? leerArchivo(ruta) : contenido.trim();
+  if (!ruta && !texto.startsWith('{')) texto = Buffer.from(texto, 'base64').toString('utf8');
+  let cuenta;
+  try {
+    cuenta = JSON.parse(texto);
+  } catch {
+    throw new Error(`${ruta ? 'El archivo de FCM_CREDENCIALES' : 'FCM_CREDENCIALES_JSON'} no contiene un JSON válido.`);
+  }
+  if (!cuenta || typeof cuenta !== 'object' || !cuenta.client_email || !cuenta.private_key || !cuenta.project_id) {
+    throw new Error('Las credenciales de FCM no son una cuenta de servicio (faltan client_email, private_key o project_id).');
+  }
+  return cuenta;
+}
+
+module.exports = {
+  validarCorreo, validarRemitente, autoMigrar, limitesDesdeEntorno, LIMITES_PRODUCCION, validarWompi, saltosProxy, validarFotos,
+  credencialesFcm,
+};

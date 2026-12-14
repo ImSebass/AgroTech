@@ -17,6 +17,11 @@ describe('SEG-07 · correo en producción', () => {
     expect(() => validarCorreo({ entorno: 'production', driver: 'smtp', smtpUrl: 'smtps://u:p@smtp.ejemplo.co:465' })).not.toThrow();
   });
 
+  test('AT-11-001: en producción Resend sin llave impide arrancar y con llave es válido', () => {
+    expect(() => validarCorreo({ entorno: 'production', driver: 'resend', smtpUrl: '', apiKey: '' })).toThrow(/CORREO_API_KEY/);
+    expect(() => validarCorreo({ entorno: 'production', driver: 'resend', smtpUrl: '', apiKey: 're_prueba' })).not.toThrow();
+  });
+
   test('fuera de producción cualquier driver es válido', () => {
     expect(() => validarCorreo({ entorno: 'development', driver: 'consola', smtpUrl: '' })).not.toThrow();
     expect(() => validarCorreo({ entorno: 'test', driver: 'memoria', smtpUrl: '' })).not.toThrow();

@@ -2,7 +2,7 @@ import * as Crypto from 'expo-crypto';
 import { baseLocal, enTransaccion } from './baseLocal';
 
 /**
- * Cola de operaciones sin conexión (CU-17 paso 2; diagrama de estados c, Entrega 3).
+ * Cola de operaciones sin conexión (CU-17 paso 2; diagrama de estados de la cola).
  * PENDIENTE → ENVIANDO → (publicada: se elimina) | CON_ERROR (motivo; corregir/reintentar o descartar).
  * Un fallo de red devuelve la operación a PENDIENTE con un intento más.
  */

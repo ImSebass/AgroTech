@@ -10,9 +10,16 @@ const path = require('node:path');
  *   archivo  pruebas de sistema: escribe cada correo como JSON en CORREO_DIR (el "buzón" que leen las pruebas E2E)
  *   memoria  pruebas de integración: guarda los correos en `enviados`
  *   smtp     producción: Nodemailer con CORREO_SMTP_URL (p. ej. smtps://usuario:clave@smtp.servidor.co:465)
+ *   resend   producción (AT-11-001): API HTTPS de Resend con CORREO_API_KEY. Para alojamientos que bloquean la salida
+ *            SMTP (Render Free bloquea los puertos 25, 465 y 587); usa el puerto 443.
  * La interfaz es la misma en todos: enviar({ para, asunto, texto }).
  */
-function createCorreo({ driver = 'consola', dir, remitente = 'AgroTech <no-responder@agrotech.co>', smtpUrl } = {}) {
+const URL_RESEND = 'https://api.resend.com/emails';
+const ESPERA_RESEND_MS = 10_000;
+
+function createCorreo({
+  driver = 'consola', dir, remitente = 'AgroTech <no-responder@agrotech.co>', smtpUrl, apiKey, fetch = globalThis.fetch,
+} = {}) {
   const enviados = [];
 
   const drivers = {
@@ -38,10 +45,21 @@ function createCorreo({ driver = 'consola', dir, remitente = 'AgroTech <no-respo
         await transporte.sendMail({ from: remitente, to: m.para, subject: m.asunto, text: m.texto });
       };
     })(),
+    async resend(m) {
+      const respuesta = await fetch(URL_RESEND, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ from: remitente, to: [m.para], subject: m.asunto, text: m.texto }),
+        signal: AbortSignal.timeout(ESPERA_RESEND_MS),
+      });
+      // El error nombra solo el estado HTTP: nunca la llave ni el destinatario.
+      if (!respuesta.ok) throw new Error(`El proveedor de correo rechazó el envío (HTTP ${respuesta.status}).`);
+    },
   };
   if (!drivers[driver]) throw new Error(`Driver de correo desconocido: ${driver}`);
   if (driver === 'archivo' && !dir) throw new Error('El driver de correo "archivo" requiere CORREO_DIR.');
   if (driver === 'smtp' && !smtpUrl) throw new Error('El driver de correo "smtp" requiere CORREO_SMTP_URL.');
+  if (driver === 'resend' && !apiKey) throw new Error('El driver de correo "resend" requiere CORREO_API_KEY.');
 
   return {
     driver,

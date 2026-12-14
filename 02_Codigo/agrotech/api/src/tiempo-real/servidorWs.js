@@ -13,20 +13,22 @@ const PLAZO_CONSULTA_SESION_MS = 10_000; // respaldo si la base no responde a la
 const CIERRE = Object.freeze({ SIN_AUTENTICAR: 4001, TOKEN_INVALIDO: 4002, MENSAJE_INVALIDO: 4003, DEMASIADAS_CONEXIONES: 4008 });
 
 /**
- * IP del cliente coherente con `trust proxy = 1` de Express (un solo proxy de confianza, el ALB):
- * el último elemento de X-Forwarded-For lo añade el balanceador; sin cabecera, la dirección del socket.
+ * IP del cliente coherente con `trust proxy = <saltos>` de Express (O-6, TRUST_PROXY):
+ * - 0 saltos: la dirección del socket (X-Forwarded-For se ignora: lo puede escribir cualquiera);
+ * - n saltos: cada proxy de confianza añade un elemento al final de X-Forwarded-For, así que el cliente es el n-ésimo
+ *   empezando por el final; si hay menos elementos, el primero (igual que proxy-addr, que usa Express).
  */
-function ipDe(req) {
+function ipDe(req, saltos = 1) {
+  const socket = req.socket.remoteAddress || 'desconocida';
+  if (!saltos) return socket;
   const xff = req.headers['x-forwarded-for'];
-  if (typeof xff === 'string' && xff.trim()) {
-    const partes = xff.split(',').map((p) => p.trim()).filter(Boolean);
-    if (partes.length) return partes[partes.length - 1];
-  }
-  return req.socket.remoteAddress || 'desconocida';
+  const partes = typeof xff === 'string' ? xff.split(',').map((p) => p.trim()).filter(Boolean) : [];
+  if (!partes.length) return socket;
+  return partes[Math.max(partes.length - saltos, 0)];
 }
 
 /**
- * Servidor WebSocket de AgroTech (Entrega 3: "tiempo real separado", mismo proceso Node.js que la API).
+ * Servidor WebSocket de AgroTech (tiempo real separado, en el mismo proceso Node.js que la API).
  * - El cliente se conecta a /ws y en los primeros 5 s envía { tipo: 'autenticar', token } con su JWT
  *   (el token no viaja en la URL, que queda en registros de proxies).
  * - El servidor solo empuja eventos; los cambios siguen entrando por la API REST.
@@ -49,6 +51,7 @@ function createServidorTiempoReal({
   plazoAutenticacionMs = PLAZO_AUTENTICACION_MS,
   revalidarMs = REVALIDAR_MS,
   limites = {},
+  saltosProxy = 1,
 }) {
   const maxPorUsuario = limites.maxPorUsuario ?? 5;
   const maxPorIp = limites.maxPorIp ?? 50;
@@ -80,7 +83,7 @@ function createServidorTiempoReal({
   }
 
   wss.on('connection', (ws, req) => {
-    const ip = ipDe(req);
+    const ip = ipDe(req, saltosProxy);
     const abiertasIp = (porIp.get(ip) || 0) + 1;
     porIp.set(ip, abiertasIp);
     ws.on('close', () => {

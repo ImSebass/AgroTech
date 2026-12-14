@@ -1,5 +1,7 @@
+import { Text } from 'react-native';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { FotoProducto } from '../src/componentes/TarjetaProducto';
+import { FotoConRespaldo } from '../src/componentes/FotoConRespaldo';
 
 // AT-08-002: respaldo de la foto del producto. Debajo siempre está el dibujo de la categoría; si la foto no carga
 // (inexistente, dañada, error del servidor o sin conexión), se retira y nunca se muestra otra imagen.
@@ -55,5 +57,33 @@ describe('FotoProducto · respaldo profesional', () => {
       expect(screen.queryByRole('image')).toBeNull();
       expect(screen.getByTestId('foto-producto').props.accessibilityLabel).toBeUndefined();
     });
+  });
+});
+
+// AT-11-001: el mismo respaldo para la foto de perfil (iniciales) y la del contenido reportado (icono).
+describe('FotoConRespaldo · perfil y reporte', () => {
+  const respaldo = <Text testID="respaldo">RP</Text>;
+  const foto = () => screen.queryByTestId('foto');
+
+  test('sin dirección: solo el respaldo', async () => {
+    await render(<FotoConRespaldo uri={null} respaldo={respaldo} testID="foto" />);
+    expect(foto()).toBeNull();
+    expect(screen.getByTestId('respaldo')).toBeTruthy();
+  });
+
+  test('con dirección: la foto, con su nombre accesible', async () => {
+    await render(<FotoConRespaldo uri="http://api.local/fotos/perfiles/rosa.jpg" respaldo={respaldo} accessibilityLabel="Foto de perfil" testID="foto" />);
+    expect(foto().props.source).toEqual({ uri: 'http://api.local/fotos/perfiles/rosa.jpg' });
+    expect(foto().props.accessibilityLabel).toBe('Foto de perfil');
+    expect(screen.queryByTestId('respaldo')).toBeNull();
+  });
+
+  test('si la carga falla, queda el respaldo; con otra dirección se vuelve a intentar', async () => {
+    const { rerender } = await render(<FotoConRespaldo uri="http://api.local/fotos/a.jpg" respaldo={respaldo} testID="foto" />);
+    await fireEvent(foto(), 'error', { nativeEvent: { error: '404' } });
+    expect(foto()).toBeNull();
+    expect(screen.getByTestId('respaldo')).toBeTruthy();
+    await rerender(<FotoConRespaldo uri="http://api.local/fotos/b.jpg" respaldo={respaldo} testID="foto" />);
+    expect(foto().props.source).toEqual({ uri: 'http://api.local/fotos/b.jpg' });
   });
 });

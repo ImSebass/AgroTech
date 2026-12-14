@@ -2,7 +2,7 @@ import { Platform } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
 
 /**
- * Almacén de la sesión (Entrega 3: "el token JWT se guarda en el almacén seguro del sistema,
+ * Almacén de la sesión (diseño de seguridad: "el token JWT se guarda en el almacén seguro del sistema,
  * nunca en SQLite"). En Android usa Keystore mediante expo-secure-store.
  * La vista web solo existe para revisar pantallas en desarrollo: allí se usa localStorage.
  */

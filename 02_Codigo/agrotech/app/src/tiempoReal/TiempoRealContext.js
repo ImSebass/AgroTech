@@ -4,7 +4,7 @@ import { useSesion } from '../sesion/SesionContext';
 import { useConexion } from '../hooks/useConexion';
 
 /**
- * Canal de tiempo real (servidor WebSocket de la Entrega 3): chat y eventos de pedido mientras la app está abierta.
+ * Canal de tiempo real (servidor WebSocket de la API): chat y eventos de pedido mientras la app está abierta.
  * - Se conecta solo con sesión y señal; se autentica con el JWT en el primer mensaje.
  * - Si se cae (señal rural), reintenta con espera creciente: 1, 2, 4… hasta 30 s.
  * - `versionPedidos` aumenta con cada evento de pedido (nuevo, cambio de estado o de pago, calificación recibida)

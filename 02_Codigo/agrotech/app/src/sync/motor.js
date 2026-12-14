@@ -7,7 +7,7 @@ import {
 } from '../local/cola';
 
 /**
- * Motor de sincronización (CU-17 pasos 3 y 4; protocolo de la Entrega 3).
+ * Motor de sincronización (CU-17 pasos 3 y 4; protocolo de sincronización).
  * 1) Envía la cola en orden cronológico: las publicaciones con foto van a POST /productos (idempotente por id)
  *    y las demás (ediciones, mensajes del chat, calificaciones), en lotes consecutivos, a POST /sync/push.
  * 2) Descarga los cambios con GET /sync/pull desde la última marca y actualiza la copia local.

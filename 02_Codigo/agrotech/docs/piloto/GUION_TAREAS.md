@@ -2,7 +2,7 @@
 
 - **Formato:** prueba moderada, en persona, con el método de pensamiento en voz alta.
 - **Equipo:** teléfono Android de gama baja con el APK del piloto; datos móviles reales (sin wifi).
-- **Tareas críticas (CA-12, meta de éxito sin ayuda ≥ 80 %):** **P2 · Publicar producto** y **C3 · Confirmar pedido** (Entrega 2, CA-12; Entrega 4, métrica de usabilidad).
+- **Tareas críticas (CA-12, meta de éxito sin ayuda ≥ 80 %):** **P2 · Publicar producto** y **C3 · Confirmar pedido** (CA-12, métrica de usabilidad).
 - **Regla de ayuda:** si la persona lleva 60 s sin avanzar o pide ayuda dos veces, el moderador da **una** pista y la tarea se registra como `AYUDA`. Si no termina en el tiempo máximo: `FALLO`.
 
 ## Codificación del resultado (columna `resultado` de `tareas.csv`)

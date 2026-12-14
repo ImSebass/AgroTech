@@ -6,7 +6,7 @@ import { useSincronizacion } from '../sync/SincronizacionContext';
 import { colores, espacio, radio, tamanoIcono, tipo } from '../tema/tema';
 
 /**
- * Indicador permanente de conexión (wireframes UCD, Entrega 3) con el estado de la cola (CU-17):
+ * Indicador permanente de conexión (wireframes UCD) con el estado de la cola (CU-17):
  * "En línea", "Sin señal", "Sincronizando…" y, si hay cambios en el teléfono, cuántos faltan por enviar.
  * Punto de color, icono y texto: el estado nunca depende solo del color.
  */

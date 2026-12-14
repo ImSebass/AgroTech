@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, Image, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { BotonGrande } from '../../componentes/BotonGrande';
 import { CampoTexto } from '../../componentes/CampoTexto';
@@ -7,6 +7,7 @@ import { Opciones } from '../../componentes/Opciones';
 import { Aviso } from '../../componentes/Aviso';
 import { EtiquetaEstado } from '../../componentes/EtiquetaEstado';
 import { Icono } from '../../componentes/Icono';
+import { FotoConRespaldo } from '../../componentes/FotoConRespaldo';
 import { Estrellas } from '../../componentes/Calificacion';
 import { ESTADOS_REPORTE } from '../../componentes/PantallaMisReportes';
 import { api } from '../../api/cliente';
@@ -102,9 +103,10 @@ export default function RevisarReporte() {
         {!contenido ? <Text style={styles.dato}>El contenido ya no existe.</Text> : null}
         {contenido && contenido.tipo === 'PRODUCTO' ? (
           <View style={styles.filaContenido} testID="contenido-producto">
-            {contenido.miniaturaUrl
-              ? <Image source={{ uri: contenido.miniaturaUrl }} style={styles.foto} accessibilityLabel={`Foto de ${contenido.nombre}`} />
-              : <View style={[styles.foto, styles.sinFoto]}><Icono nombre="producto" tamano={tamanoIcono.xl} color={colores.textoSecundario} /></View>}
+            <FotoConRespaldo
+              uri={contenido.miniaturaUrl} style={styles.foto} accessibilityLabel={`Foto de ${contenido.nombre}`} testID="foto-reporte"
+              respaldo={<View style={[styles.foto, styles.sinFoto]} testID="foto-reporte-respaldo"><Icono nombre="producto" tamano={tamanoIcono.xl} color={colores.textoSecundario} /></View>}
+            />
             <View style={styles.flexible}>
               <Text style={styles.datoFuerte}>{contenido.nombre}</Text>
               <Text style={styles.dato}>{formatoPesos(contenido.precio)} por {contenido.unidad}</Text>

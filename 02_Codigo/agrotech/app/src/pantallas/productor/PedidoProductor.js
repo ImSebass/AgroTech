@@ -19,7 +19,7 @@ import { mensajeDeError } from '../../validacion/cuenta';
 import { marco } from '../../tema/pantalla';
 import { colores, espacio, grosor, radio, tamanoIcono, tipo } from '../../tema/tema';
 
-/** Siguiente paso permitido según el diagrama de estados del pedido (Entrega 3, Ilustración 7a). */
+/** Siguiente paso permitido según el diagrama de estados del pedido. */
 const SIGUIENTE = {
   ACEPTADO: { estado: 'EN_CAMINO', titulo: 'Marcar en camino', icono: 'entrega', ayuda: 'Cuando salga a entregar, avísele al consumidor.' },
   EN_CAMINO: { estado: 'ENTREGADO', titulo: 'Marcar entregado', icono: 'entregado', ayuda: 'Al entregarlo, la venta cuenta en «Mis ventas».' },

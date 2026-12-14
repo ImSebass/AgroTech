@@ -7,7 +7,7 @@ const { createSyncRepository } = require('./sync.repository');
 const { createSyncService } = require('./sync.service');
 
 /**
- * Rutas de sincronización (Entrega 3, Tabla 2 · CU-17 · RF-17):
+ * Rutas de sincronización (CU-17 · RF-17):
  *   POST /sync/push   JWT   aplica la cola del teléfono; un resultado por idOperacion
  *   GET  /sync/pull   JWT   cambios desde la última sincronización (?desde=ISO&despuesDe=uuid)
  */

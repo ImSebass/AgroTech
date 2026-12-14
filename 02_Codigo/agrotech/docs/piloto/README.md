@@ -27,13 +27,15 @@ flowchart LR
   G --> H[Informe CP-12<br/>+ Bugs en Jira]
 ```
 
-## Responsables (Entrega 2, matriz RACI)
+## Roles
 
 | Actividad | Ejecuta | Aprueba |
 |---|---|---|
-| Validar prototipos de baja fidelidad (AGRO-17) | Julio Carrillo | Julio Durán |
-| Piloto y prueba de usabilidad (AGRO-15) | Julio Carrillo, Julio Durán, Geron Vergara | Project Manager |
-| APK y entorno de producción (AGRO-16, actividad 41) | Geron Vergara | Geron Vergara |
+| Validar prototipos de baja fidelidad (AGRO-17) | Moderación del piloto | Responsable del producto |
+| Piloto y prueba de usabilidad (AGRO-15) | Moderación, observación y soporte técnico | Responsable del producto |
+| APK y entorno de producción (AGRO-16) | Operación técnica | Responsable del producto |
+
+Las personas que ocupan cada rol se anotan en la planilla de la sesión, no en el repositorio.
 
 ## Preparar el entorno del piloto
 

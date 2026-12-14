@@ -8,21 +8,28 @@ const config = require('./config/env');
 const { crearAlmacenFotos } = require('./almacenamiento');
 const { limitar } = require('./middleware/limitar');
 
+// B-10: 180 días. Sin includeSubDomains: el dominio puede ser un subdominio compartido del alojamiento.
+const HSTS = 'max-age=15552000';
+
 /**
  * Crea la aplicación Express sin abrir el puerto, para poder probarla con supertest.
- * @param {{ pool: import('pg').Pool, almacenFotos?: object }} deps dependencias inyectadas
+ * @param {{ pool: import('pg').Pool, almacenFotos?: object, trustProxy?: number, hsts?: boolean }} deps dependencias
+ *   inyectadas; trustProxy y hsts sustituyen a los de la configuración en las pruebas.
  */
 function createApp(deps) {
   const almacenFotos = deps.almacenFotos || crearAlmacenFotos(config.fotos);
   const app = express();
   app.disable('x-powered-by');
-  app.set('trust proxy', 1); // detrás del Application Load Balancer de AWS
+  // O-6: número de proxies de confianza (TRUST_PROXY, por defecto 1: el balanceador del alojamiento).
+  app.set('trust proxy', deps.trustProxy !== undefined ? deps.trustProxy : config.trustProxy);
+  const hsts = deps.hsts !== undefined ? deps.hsts : config.hsts;
 
   app.use((req, res, next) => {
     res.set({
       'X-Content-Type-Options': 'nosniff',
       'X-Frame-Options': 'DENY',
       'Referrer-Policy': 'no-referrer',
+      ...(hsts ? { 'Strict-Transport-Security': HSTS } : {}),
     });
     next();
   });

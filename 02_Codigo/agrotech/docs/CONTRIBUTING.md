@@ -1,6 +1,6 @@
 # Convenciones del equipo AgroTech
 
-Se basan en la Entrega 2 (Organización metodológica), secciones 3.1 y 3.3.
+Ramas, commits y revisión de cambios que sigue el equipo de AgroTech.
 
 ## Ramas
 
@@ -37,7 +37,7 @@ Jira enlaza automáticamente el commit con la tarjeta.
 Una tarjeta pasa a **Terminado** cuando cumple todo lo siguiente:
 
 - [ ] El código está integrado a `develop` mediante un Pull Request.
-- [ ] Otro integrante revisó el Pull Request.
+- [ ] Otra persona del equipo revisó el Pull Request.
 - [ ] Las pruebas de GitHub Actions pasan.
 - [ ] QA verificó el criterio de aceptación (CA) de la tarjeta.
 - [ ] No hay errores críticos abiertos.

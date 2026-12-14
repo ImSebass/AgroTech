@@ -4,7 +4,7 @@ import { guardarCarrito, leerCarrito } from '../local/cache';
 import { guardarMeta, leerMeta } from '../local/baseLocal';
 
 /**
- * Carrito del consumidor (clase Carrito «solo en la app», Entrega 3).
+ * Carrito del consumidor (clase Carrito «solo en la app»).
  * - Guarda una copia del producto (precio y stock conocidos) para validar sin red (CU-04 paso 1).
  * - agruparPorProductor(): un pedido por productor al confirmar (CU-04 A3).
  * - La clave de idempotencia se crea una vez por carrito y se conserva hasta que el pedido se confirma:

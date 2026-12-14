@@ -10,7 +10,7 @@ const { autenticar } = require('../../middleware/autenticacion');
 const { limitar } = require('../../middleware/limitar');
 
 /**
- * Rutas de cuentas (Entrega 3, tabla de recursos de la API):
+ * Rutas de cuentas (tabla de recursos de docs/API.md):
  *   POST /auth/registro  pública  CU-01
  *   POST /auth/sesion    pública  CU-21
  *   GET  /auth/yo        JWT      valida el token guardado en el teléfono

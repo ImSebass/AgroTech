@@ -8,6 +8,19 @@ const { esJpeg } = require('../productos/productos.validacion');
 
 const RESTRICCION_A_CAMPO = { uq_usuario_correo: 'correo', uq_usuario_telefono: 'telefono' };
 
+/**
+ * ERR-47: campos cambiados para la bitácora (columna «resultado», 20 caracteres). Solo nombres completos: los que no
+ * caben se omiten, en vez de cortar uno por la mitad. Si no cabe ninguno, «EXITOSO».
+ */
+function resumenCampos(campos, maximo = 20) {
+  let texto = '';
+  for (const c of campos) {
+    const siguiente = texto ? `${texto},${c}` : c;
+    if (siguiente.length <= maximo) texto = siguiente;
+  }
+  return texto || 'EXITOSO';
+}
+
 /** Perfil completo: solo lo ve su titular (RNF-05). */
 function perfilPublico(f, almacen, baseFotos) {
   return {
@@ -49,7 +62,7 @@ function createPerfilService({ pool, perfilRepository: repo, almacenFotos, limit
       }
       throw err;
     }
-    await registrarBitacora(db, { idUsuario: usuario.id, accion: 'PERFIL_ACTUALIZADO', idEntidad: usuario.id, resultado: Object.keys(c).join(',').slice(0, 20) });
+    await registrarBitacora(db, { idUsuario: usuario.id, accion: 'PERFIL_ACTUALIZADO', idEntidad: usuario.id, resultado: resumenCampos(Object.keys(c)) });
   }
 
   return {
@@ -85,4 +98,4 @@ function createPerfilService({ pool, perfilRepository: repo, almacenFotos, limit
   };
 }
 
-module.exports = { createPerfilService, perfilPublico };
+module.exports = { createPerfilService, perfilPublico, resumenCampos };

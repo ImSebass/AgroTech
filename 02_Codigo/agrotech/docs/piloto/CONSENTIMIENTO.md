@@ -1,7 +1,7 @@
 # Consentimiento informado y autorización de tratamiento de datos
 
 **Proyecto:** AgroTech — aplicación para la venta directa de productos agrícolas en Norte de Santander
-**Responsable:** equipo del proyecto AgroTech, asignatura Ingeniería de Software II, Universidad de Pamplona
+**Responsable del tratamiento:** AgroTech (datos de contacto en el apartado «Sus derechos» y en la firma)
 **Actividad:** prueba piloto de la aplicación (26/11 – 01/12/2026)
 
 ## Lo que le pedimos
@@ -24,10 +24,10 @@ Usar la aplicación AgroTech en un celular durante unos 40 minutos para hacer al
 | Lo que hace en la app (tiempos, toques, errores) y sus respuestas al cuestionario | Medir qué tan fácil es usar la aplicación | Se registran con un **código** (P01, C01…), nunca con su nombre |
 | Comentarios en voz alta | Encontrar problemas de la aplicación | Se anotan sin su nombre. ☐ **Autorizo** ☐ **No autorizo** la grabación de audio (se borra después de transcribir) |
 
-- Los resultados se publican solo de forma **agrupada** (por ejemplo, «8 de 10 personas lograron publicar un producto»), en el informe académico de la asignatura.
+- Los resultados se publican solo de forma **agrupada** (por ejemplo, «8 de 10 personas lograron publicar un producto»), en el informe del piloto.
 - No se toman fotos de su rostro ni se comparten sus datos con terceros.
 - Como titular de los datos, puede **conocer, actualizar, rectificar y pedir que se eliminen** sus datos, y revocar esta autorización, escribiendo o llamando al responsable del piloto: ______________________ (correo / celular).
-- Al terminar la asignatura, la tabla que une su nombre con su código se destruye. Si no desea conservar su cuenta en la aplicación, se elimina al finalizar la sesión.
+- La tabla que une su nombre con su código se destruye en cuanto se publique el informe del piloto, y como máximo 3 meses después de su sesión. Si no desea conservar su cuenta en la aplicación, se elimina al finalizar la sesión.
 
 ## Autorización
 

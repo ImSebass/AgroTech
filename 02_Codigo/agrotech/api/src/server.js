@@ -11,8 +11,11 @@ const { createServidorTiempoReal } = require('./tiempo-real/servidorWs');
 const app = createApp({ pool });
 // Servidor HTTP propio: el servidor WebSocket (chat y eventos de pedido) se monta sobre él, en /ws.
 const server = http.createServer(app);
+// O-5: las conexiones inactivas duran más en la API que en el proxy, para que sea el proxy quien las cierre.
+server.keepAliveTimeout = config.keepAliveMs;
+server.headersTimeout = config.keepAliveMs + 1000;
 const { eventos, tokens } = app.locals.servicios;
-const tiempoReal = createServidorTiempoReal({ server, pool, tokens, eventos });
+const tiempoReal = createServidorTiempoReal({ server, pool, tokens, eventos, saltosProxy: config.trustProxy });
 
 /** Direcciones IPv4 de la red local: las que debe usar el teléfono (localhost solo sirve en el mismo computador). */
 function direccionesLan() {

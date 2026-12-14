@@ -1,6 +1,6 @@
 # Pruebas de sistema automatizadas · AGRO-14
 
-Suite de caja negra con **Playwright Test** que ejecuta los casos CP-01…CP-19 del plan de pruebas (Entrega 4) contra el sistema completo.
+Suite de caja negra con **Playwright Test** que ejecuta los casos CP-01…CP-19 del plan de pruebas (`docs/pruebas/PLAN_Y_DISENO_PRUEBAS.md`) contra el sistema completo.
 
 | Proyecto | Qué ejecuta | Cómo habla con el sistema |
 |---|---|---|

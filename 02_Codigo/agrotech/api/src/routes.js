@@ -58,7 +58,7 @@ function apiRoutes(deps) {
 
   // RF-16a: avisos push. En pruebas se inyecta un FCM simulado (deps.fcm); null = desactivados.
   const notificacionesService = createNotificacionesService({
-    pool: deps.pool, eventos, fcm: deps.fcm !== undefined ? deps.fcm : fcmDesdeConfig(config.fcmCredenciales),
+    pool: deps.pool, eventos, fcm: deps.fcm !== undefined ? deps.fcm : fcmDesdeConfig(config.fcmCredenciales, config.fcmCredencialesJson),
   });
   notificacionesService.escuchar();
 

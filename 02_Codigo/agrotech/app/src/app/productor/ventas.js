@@ -7,7 +7,7 @@ import { api } from '../../api/cliente';
 import { guardarMeta, leerMeta } from '../../local/baseLocal';
 import { unidad as datosUnidad } from '../../datos/catalogo';
 import { useTiempoReal } from '../../tiempoReal/TiempoRealContext';
-import { formatoCantidad, formatoPesos, textoSincronizacion } from '../../utilidades/formato';
+import { cantidadDePedidos, formatoCantidad, formatoPesos, textoSincronizacion } from '../../utilidades/formato';
 import { mensajeDeError } from '../../validacion/cuenta';
 import { Icono } from '../../componentes/Icono';
 import { marco } from '../../tema/pantalla';
@@ -106,7 +106,7 @@ function Panel({ datos, seleccion, onSeleccion }) {
             const u = datosUnidad(p.unidad);
             const ancho = `${Math.max(4, Math.round((p.ingresos / topProductos[0].ingresos) * 100))}%`;
             return (
-              <View key={p.idProducto} style={styles.top} accessibilityLabel={`${i + 1}. ${p.nombre}: ${formatoCantidad(p.cantidad)} ${p.cantidad === 1 ? u.singular : u.plural}, ${formatoPesos(p.ingresos)}, ${p.pedidos} pedidos`}>
+              <View key={p.idProducto} style={styles.top} accessibilityLabel={`${i + 1}. ${p.nombre}: ${formatoCantidad(p.cantidad)} ${p.cantidad === 1 ? u.singular : u.plural}, ${formatoPesos(p.ingresos)}, ${cantidadDePedidos(p.pedidos)}`}>
                 <View style={styles.topFila}>
                   <Text style={styles.topNombre}>{i + 1}. {p.nombre}</Text>
                   <Text style={styles.topValor}>{formatoPesos(p.ingresos)}</Text>

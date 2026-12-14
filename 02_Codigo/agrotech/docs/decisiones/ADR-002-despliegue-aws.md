@@ -2,14 +2,14 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | Propuesta para aprobación del Project Manager (11/10/2026) |
+| Estado | Propuesta para aprobación del Project Manager (11/10/2026). **AT-11-001 (14/12/2026): se propone sustituirla por [ADR-003](ADR-003-produccion-gratuita.md)** (producción a 0 COP/mes). Se conserva como alternativa de pago |
 | Alcance | MVP · Fase 7 |
 | Tarjeta Jira | AGRO-16 |
 | Requisitos | RNF-04 (seguridad), RNF-07 (disponibilidad), RNF-09 (consumo de datos) |
 
 ## Contexto
 
-- El diagrama de despliegue (Entrega 3) fija: ALB HTTPS/WSS → EC2 (Node.js 22 + gestor de procesos) → RDS PostgreSQL 17 + PostGIS en subred privada; fotos en S3.
+- El diagrama de despliegue fija: ALB HTTPS/WSS → EC2 (Node.js 22 + gestor de procesos) → RDS PostgreSQL 17 + PostGIS en subred privada; fotos en S3.
 - Faltaba decidir cómo se crea la infraestructura, cómo llegan los secretos al servidor, cómo se publican versiones y cómo se sirven las fotos.
 
 ## Decisiones

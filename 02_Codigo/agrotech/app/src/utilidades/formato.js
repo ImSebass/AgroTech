@@ -54,7 +54,21 @@ const FRASES_CODIGO = {
   SUPRESION_DATOS: 'Supresión de datos',
   PERFIL_FOTO: 'Foto de perfil',
   PANEL_ADMIN: 'Panel de administración',
+  // ERR-47: estados de la transacción de Wompi (femenino en la API) con la concordancia de «pago».
+  PAGO_APROBADA: 'Pago aprobado',
+  PAGO_RECHAZADA: 'Pago rechazado',
+  PAGO_ANULADA: 'Pago anulado',
+  PAGO_ERROR: 'Pago con error',
+  PAGO_PENDIENTE: 'Pago pendiente',
+  PERFIL_ACTUALIZADO: 'Perfil actualizado',
 };
+// ERR-47: PERFIL_ACTUALIZADO guarda en «resultado» los campos cambiados (nombres de la API, separados por comas).
+const CAMPOS_PERFIL = {
+  nombres: 'nombres', apellidos: 'apellidos', telefono: 'teléfono', municipio: 'municipio',
+  veredaDireccion: 'vereda o dirección', ubicacion: 'ubicación', coordenadas: 'ubicación', correo: 'correo',
+};
+const LISTA_DE_CAMPOS = /^[a-z][a-zA-Z]*(,[a-z][a-zA-Z]*)*$/;
+const campo = (c) => CAMPOS_PERFIL[c] || c.replace(/([A-Z])/g, ' $1').toLowerCase();
 const PREFIJOS_CODIGO = { MODERACION: 'Moderación', PAGO: 'Pago', PRODUCTO: 'Producto' };
 const TILDES = {
   sesion: 'sesión', contrasena: 'contraseña', moderacion: 'moderación', supresion: 'supresión', autorizacion: 'autorización',
@@ -63,8 +77,16 @@ const TILDES = {
 const palabras = (codigo) => String(codigo).toLowerCase().split('_').filter(Boolean).map((p) => TILDES[p] || p).join(' ');
 const conMayuscula = (t) => (t ? t.charAt(0).toUpperCase() + t.slice(1) : t);
 
+/** ERR-47: «1 pedido entregado», «3 pedidos entregados», «0 pedidos» (concordancia de número en textos y etiquetas). */
+export function cantidadDePedidos(n, plural = '', singular = plural) {
+  const uno = Number(n) === 1;
+  const adjetivo = uno ? singular : plural;
+  return `${n} ${uno ? 'pedido' : 'pedidos'}${adjetivo ? ` ${adjetivo}` : ''}`;
+}
+
 export function textoDeCodigo(codigo) {
   if (codigo === null || codigo === undefined || codigo === '') return '';
+  if (LISTA_DE_CAMPOS.test(String(codigo))) return conMayuscula(String(codigo).split(',').map(campo).join(', '));
   const c = String(codigo).toUpperCase();
   if (FRASES_CODIGO[c]) return FRASES_CODIGO[c];
   const [prefijo, ...resto] = c.split('_');

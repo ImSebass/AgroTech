@@ -3,24 +3,31 @@
 const { S3Client, PutObjectCommand, DeleteObjectCommand } = require('@aws-sdk/client-s3');
 
 /**
- * Almacenamiento de fotos en Amazon S3 (AGRO-16 · diagrama de despliegue: bucket agrotech-imagenes).
+ * Almacenamiento de fotos en Amazon S3 o en un servicio compatible (AGRO-16; AT-11-001: Cloudflare R2 y similares).
  * Misma interfaz que el driver local: guardar(clave, buffer, tipo) · eliminar(clave) · urlPublica(clave, base).
  *
- * - Credenciales: en EC2 las toma el SDK del rol de la instancia (IMDSv2); nunca van en el .env.
- * - La app descarga las fotos directo del bucket por HTTPS (la API no las sirve): el bucket permite
- *   lectura pública solo del prefijo productos/ (infra/agrotech.yaml).
- * - Claves únicas por publicación → caché larga e inmutable en el teléfono (RNF-09, menos datos móviles).
+ * - Credenciales: las toma el SDK de AWS_ACCESS_KEY_ID y AWS_SECRET_ACCESS_KEY, o del rol de la instancia en EC2
+ *   (IMDSv2); nunca van en el código ni en el repositorio.
+ * - La app descarga las fotos directo del bucket por HTTPS (la API no las sirve). Prefijos públicos: productos/ (fotos y
+ *   miniaturas de las publicaciones) y perfiles/ (foto de perfil, CU-09).
+ * - Claves únicas por publicación o por cambio de foto → caché larga e inmutable en el teléfono (RNF-09).
+ * - Con `endpoint` (servicio compatible) no se envía x-amz-server-side-encryption: R2 no lo admite y cifra en reposo por
+ *   su cuenta. Su URL pública no se puede deducir del bucket: `urlBase` es obligatoria.
  *
- * @param {{ bucket: string, region: string, urlBase: string, cliente?: { send: Function } }} opciones
+ * @param {{ bucket: string, region: string, urlBase?: string, endpoint?: string, cliente?: { send: Function } }} opciones
  *   `cliente` permite inyectar un doble en las pruebas.
  */
-function createAlmacenFotosS3({ bucket, region, urlBase, cliente }) {
+const CLAVE_VALIDA = /^(productos|perfiles)\/[\w-]+\/[\w-]+\.jpg$/;
+
+function createAlmacenFotosS3({ bucket, region, urlBase, endpoint, cliente }) {
   if (!bucket) throw new Error('FOTOS_S3_BUCKET es obligatorio con FOTOS_DRIVER=s3.');
-  const s3 = cliente || new S3Client({ region, maxAttempts: 3 });
+  if (endpoint && !urlBase) throw new Error('Con FOTOS_S3_ENDPOINT es obligatoria FOTOS_URL_BASE (URL pública del bucket).');
+  const s3 = cliente || new S3Client({ region, maxAttempts: 3, ...(endpoint ? { endpoint } : {}) });
   const base = (urlBase || `https://${bucket}.s3.${region}.amazonaws.com`).replace(/\/$/, '');
+  const cifrado = endpoint ? {} : { ServerSideEncryption: 'AES256' };
 
   const validar = (clave) => {
-    if (typeof clave !== 'string' || !/^productos\/[\w-]+\/[\w-]+\.jpg$/.test(clave)) {
+    if (typeof clave !== 'string' || !CLAVE_VALIDA.test(clave)) {
       throw new Error('Clave de foto inválida.');
     }
     return clave;
@@ -36,7 +43,7 @@ function createAlmacenFotosS3({ bucket, region, urlBase, cliente }) {
         Body: buffer,
         ContentType: tipo,
         CacheControl: 'public, max-age=2592000, immutable',
-        ServerSideEncryption: 'AES256',
+        ...cifrado,
       }));
     },
     async eliminar(clave) {

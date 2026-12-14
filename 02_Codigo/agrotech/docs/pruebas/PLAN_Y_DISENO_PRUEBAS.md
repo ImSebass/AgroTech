@@ -6,10 +6,10 @@
 | Sistema bajo prueba | AgroTech 1.1.1 (API 1.1.1, app 1.1.1, migraciones 001–006) · commit `2d85ae6` |
 | Norma de referencia | Estructura basada en IEEE 829 / ISO/IEC/IEEE 29119-3 (plan, diseño y casos); defectos según IEEE 1044 |
 | Cronograma | EDT 5.5 (plan inicial, 09/10), 6.1 (pruebas del sistema y de aceptación, 17–19/11), 6.2 (corrección, 20–24/11), 6.4 (piloto, 26/11–01/12), 6.7–6.9 (revisión, QA y E2E, 18–20/11). El cronograma completo está en la documentación de gestión del proyecto (no se publica en este repositorio) |
-| Responsables (RACI) | QA y aprobación de pruebas: Julio Durán (Frontend / QA Tester) · Diseño y ejecución técnica: Julio Carrillo (PM / Arquitecto) · Entornos y correcciones de backend: Geron Vergara (Backend / DevOps) |
-| Documentos relacionados | [INFORME_EJECUCION_PRUEBAS.md](INFORME_EJECUCION_PRUEBAS.md) · [INFORME_PRUEBAS_SISTEMA.md](INFORME_PRUEBAS_SISTEMA.md) (CP-01…CP-30) · [BANCO_PRUEBAS.md](BANCO_PRUEBAS.md) (BP-001…BP-103) · [REGISTRO_DE_ERRORES.md](REGISTRO_DE_ERRORES.md) · Entrega 4 (plan SQA, capítulo 5) |
+| Roles | QA y aprobación de pruebas · diseño y ejecución técnica · entornos y correcciones de backend |
+| Documentos relacionados | [INFORME_EJECUCION_PRUEBAS.md](INFORME_EJECUCION_PRUEBAS.md) · [INFORME_PRUEBAS_SISTEMA.md](INFORME_PRUEBAS_SISTEMA.md) (CP-01…CP-30) · [BANCO_PRUEBAS.md](BANCO_PRUEBAS.md) (BP-001…BP-103) · [REGISTRO_DE_ERRORES.md](REGISTRO_DE_ERRORES.md) |
 
-Este plan reúne en un solo documento lo que la Entrega 4 (plan SQA) y la Entrega 5 (pruebas del sistema v1.1.0) dejaron definido, y lo actualiza a la versión 1.1.1 con los casos nuevos de la revisión de código final (ERR-16 y ERR-17).
+Este plan reúne en un solo documento el plan de aseguramiento de la calidad (SQA) y las pruebas del sistema v1.1.0, y lo actualiza a la versión 1.1.1 con los casos nuevos de la revisión de código final (ERR-16 y ERR-17).
 
 ## 1. Alcance
 
@@ -21,7 +21,7 @@ Este plan reúne en un solo documento lo que la Entrega 4 (plan SQA) y la Entreg
 | Tiempo real | Servidor WebSocket `/ws`: eventos de pedido, mensajes del chat y avisos |
 | Base de datos | Migraciones 001–006 (PostgreSQL 17 + PostGIS 3.5), restricciones de integridad, disparador de estados del pedido, concurrencia |
 | App móvil (`app/`) | Pantallas por rol (consumidor, productor, administrador), base local SQLite, cola y motor de sincronización sin conexión, sesión segura, avisos |
-| Requisitos | RF-01 a RF-21 y RNF-01 a RNF-10 del SRS (Entrega 1); criterios de aceptación CA-01 a CA-17 (Entrega 2) |
+| Requisitos | RF-01 a RF-21 y RNF-01 a RNF-10 del SRS; criterios de aceptación CA-01 a CA-17 |
 
 ### 1.2 Fuera del alcance (y por qué)
 
@@ -38,7 +38,7 @@ Este plan reúne en un solo documento lo que la Entrega 4 (plan SQA) y la Entreg
 2. Comprobar los RNF medibles: catálogo ≤ 3 s en 3G (RNF-01), SUS ≥ 68 y ≥ 80 % de éxito en tareas (RNF-02), ≥ 98 % de operaciones sincronizadas sin error (RNF-03), seguridad (RNF-04), tratamiento de datos según la Ley 1581 de 2012 (RNF-05), idempotencia (RNF-10).
 3. Garantizar el funcionamiento sin conexión (RF-17): las operaciones hechas sin señal se envían solas, una sola vez, y los conflictos los resuelve el servidor.
 4. Evitar regresiones: toda corrección de la bitácora de errores (ERR-xx) queda cubierta por al menos una prueba automática.
-5. Dejar evidencia reproducible (comandos, entorno, informes generados) para la entrega académica y la aceptación del cliente.
+5. Dejar evidencia reproducible (comandos, entorno, informes generados) para la aceptación del cliente y las auditorías.
 
 ## 3. Estrategia y niveles de prueba
 
@@ -84,7 +84,7 @@ Este plan reúne en un solo documento lo que la Entrega 4 (plan SQA) y la Entreg
 | Casos de sistema CP-01…CP-30 automatizados | 100 % PASA; solo CP-12 y CP-15 pueden quedar MANUAL |
 | Banco BP-001…BP-100 | 100 % PASA en 3 repeticiones; BP-101…BP-103 en el piloto |
 | Defectos abiertos | 0 de severidad Alta o Media sin corregir (REGISTRO_DE_ERRORES.md) |
-| Cobertura de la API | ≥ 90 % de líneas (línea base de la Entrega 5: 95,67 %) |
+| Cobertura de la API | ≥ 90 % de líneas (línea base de la versión 1.1.0: 95,67 %) |
 | Cobertura de la app | ≥ 80 % de líneas |
 | Usabilidad (piloto) | SUS ≥ 68 y ≥ 80 % de éxito en tareas críticas (CP-12) |
 

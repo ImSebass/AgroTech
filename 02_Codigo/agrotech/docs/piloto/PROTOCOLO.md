@@ -5,7 +5,7 @@
 | Objetivo | Verificar con usuarios reales de la asociación los criterios de aceptación CA-01…CA-12 y, en particular, **CA-12 / CP-12 (RNF-02)**: ≥ 80 % de éxito sin ayuda en las tareas críticas y SUS ≥ 68 |
 | Fechas | 26/11 – 01/12/2026 (EDT 6.4); versión final publicada el 25/11 (EDT 6.3) |
 | Versión probada | APK `piloto` (`eas build --profile piloto`) contra la API de producción en AWS |
-| Responsables | Moderación: Julio Carrillo · Observación y registro: Julio Durán · Soporte técnico y monitoreo: Geron Vergara |
+| Roles | Moderación; observación y registro; soporte técnico y monitoreo (las personas se anotan en la planilla de la sesión) |
 | Método | Prueba de usabilidad moderada, en persona, con pensamiento en voz alta + cuestionario SUS + entrevista breve |
 
 ## 1. Participantes
@@ -16,7 +16,7 @@
 | Consumidores (C01…C05) | 5 – 8 | Compra productos agrícolas en Cúcuta, Pamplona u Ocaña | Mismo criterio |
 
 - Se busca variedad en edad, experiencia con el celular (1–5) y señal del lugar.
-- Exclusión: integrantes del equipo y personas que participaron en la validación de prototipos (sesgo de aprendizaje).
+- Exclusión: personas del equipo de AgroTech y personas que participaron en la validación de prototipos (sesgo de aprendizaje).
 - Participación voluntaria, con consentimiento firmado ([CONSENTIMIENTO.md](CONSENTIMIENTO.md)).
 
 ## 2. Materiales
@@ -60,7 +60,7 @@ Cálculo: `npm run piloto:informe -- --sus datos/sus.csv --tareas datos/tareas.c
 | Resultado | Decisión |
 |---|---|
 | SUS ≥ 68 **y** éxito en tareas críticas ≥ 80 % | **CP-12 PASA** → se firma el acta de aceptación con la asociación |
-| Alguna meta no se cumple | **CP-12 FALLA** → plan de contingencia del Riesgo 2 (Entrega 4): se prioriza el rediseño de las pantallas con más fallos sobre funciones nuevas y se repite la prueba con 3–5 usuarios nuevos |
+| Alguna meta no se cumple | **CP-12 FALLA** → plan de contingencia del riesgo de usabilidad: se prioriza el rediseño de las pantallas con más fallos sobre funciones nuevas y se repite la prueba con 3–5 usuarios nuevos |
 | Defecto crítico (pérdida de datos, cobro incorrecto, caída) | Se detiene el piloto; se corrige (meta ≤ 48 h, tiempo medio de cambio) y se reanuda |
 
 ## 6. Gestión de incidentes durante el piloto
@@ -75,7 +75,7 @@ Cálculo: `npm run piloto:informe -- --sus datos/sus.csv --tareas datos/tareas.c
 ## 7. Ética y protección de datos
 
 - Consentimiento informado y autorización de tratamiento de datos según la Ley 1581 de 2012.
-- Las planillas usan solo códigos (P01, C01); la tabla código–persona queda en papel, bajo custodia del responsable del piloto, y se destruye al cerrar la asignatura.
+- Las planillas usan solo códigos (P01, C01); la tabla código–persona queda en papel, bajo custodia del responsable del piloto, y se destruye al publicar el informe del piloto (como máximo 3 meses después de la sesión), como dice el consentimiento.
 - No se fotografían rostros. El audio solo se graba con autorización expresa y se elimina tras transcribir los hallazgos.
 - Las cuentas creadas en el piloto se eliminan a solicitud del participante (la gestión de datos personales en la app, RF-20, es de Fase 2: el administrador lo hace directamente en la base y lo anota en la bitácora).
 

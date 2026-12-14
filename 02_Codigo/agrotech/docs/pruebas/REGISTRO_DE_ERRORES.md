@@ -1,7 +1,7 @@
 # Registro de errores · AgroTech
 
 Bitácora de defectos e incidencias del proyecto (clasificación basada en IEEE 1044: síntoma, causa raíz, severidad, solución y verificación).
-Insumo del análisis de errores del plan de métricas (Entrega 4) y de la gestión de riesgos (RSGR).
+Insumo del análisis de errores del plan de métricas y de la gestión de riesgos.
 
 | Campo | Valor |
 |---|---|
@@ -65,12 +65,16 @@ Insumo del análisis de errores del plan de métricas (Entrega 4) y de la gesti�
 | ERR-44 | 12-dic | D4 de AT-08-001 | Tras cerrar la revisión sin Ctrl+C quedaba su carpeta temporal; `--detener` solo retiraba el contenedor | Baja | Corregido en AT-08-001 |
 | ERR-45 | 12-dic | D3 de AT-08-001 (intento 2) | «Volver a AgroTech» del simulador abría una segunda copia de la app, que no podía usar la copia local y volvía a la bienvenida sin sesión | Media | Corregido en AT-08-001 |
 | ERR-46 | 12-dic | D3 de AT-08-001 (intento 2) | Tras pagar, el pedido decía «Todavía no hay respuesta del pago» encima de la tarjeta «El pago no pasó» | Media | Corregido en AT-08-001 |
-| ERR-47 | 12-dic | Validación interactiva de AT-08-001 (intento 2) | Textos menores. Las etiquetas accesibles dicen «1 pedidos» (en «Mis ventas» y en la ficha de usuario del administrador). En la bitácora aparecen «Veredadireccion» y «Pago: aprobada/rechazada», porque `textoDeCodigo` no tiene esos códigos | Baja | Pendiente (siguiente paquete) |
+| ERR-47 | 12-dic | Validación interactiva de AT-08-001 (intento 2) | Textos menores. Las etiquetas accesibles dicen «1 pedidos» (en «Mis ventas» y en la ficha de usuario del administrador). En la bitácora aparecen «Veredadireccion» y «Pago: aprobada/rechazada», porque `textoDeCodigo` no tiene esos códigos | Baja | Corregido en AT-11-001 (§5f) |
 | ERR-41 | 12-dic | D2 de AT-08-001 | La comprobación de Docker sin cambios ajenos pasaba con Docker apagado (listas vacías) | Media | Corregido en AT-08-001 |
 | ERR-48 | 13-dic | Inventario de AT-08-002 | Las fotos de demostración eran figuras abstractas, y varias pruebas E2E publicaban un producto con la foto de otro («Mora» con la del plátano, «Tomate» con la de la cebolla, «Cebolla cabezona» con la de la cebolla junca) | Media | Corregido en AT-08-002 (fotos reales de referencia y asignaciones corregidas) |
 | ERR-49 | 13-dic | E2E de AT-08-002 | Las dos E2E nuevas de `fotos.spec.js` fallaron por cómo estaban escritas, no por la app: en la ficha el catálogo sigue montado debajo (dos `foto-producto`), y react-native-web pone el `<img src>` antes de que la foto cargue | Baja | Corregido en la prueba (la foto se busca en el marco de la ficha y la carga se mide con `naturalWidth`) |
 | ERR-50 | 13-dic | Primera ejecución E2E de AT-08-002 | CP-14 y CP-30 quedaron bloqueados unos 30 minutos reales (límite de la prueba: 60 s) y solo pasaron al reintentar. En ese intervalo la API registró «Connection terminated due to connection timeout» contra PostgreSQL: lo más probable es que el equipo o el contenedor de la BD se suspendieran. No es un defecto de la app | Baja (entorno) | Sin cambios de código. La segunda ejecución completa pasó 65/65 sin reintentos; se vigilará si se repite |
 | ERR-51 | 13-dic | Revisión de AT-08-002 (auditor-entregas) y E2E del intento 2 | La prueba del respaldo no medía las dimensiones, y la ficha no anunciaba la falta de foto (su capa decía «Foto de <producto>» aunque solo se viera el respaldo). En el intento 2, la primera ejecución de los 3 casos nuevos de la ficha falló porque la prueba buscaba un botón «Volver»: en la ficha se llama «Atrás» | Media (accesibilidad) / Baja (prueba) | Corregido en AT-08-002, intento 2: `FotoProducto` con `nombre` anuncia «<producto>: sin foto»; la E2E mide la caja (0 px de diferencia) y usa «Atrás» |
+| ERR-52 | 14-dic | Revisión del driver de fotos (AT-11-001) | Con `FOTOS_DRIVER=s3` la foto de perfil fallaba siempre con 503 (el driver y la plantilla de AWS solo admitían `productos/`) | Media | Corregido en AT-11-001 (§5f) |
+| ERR-53 | 14-dic | Configuración de producción (AT-11-001) | Remitente de correo de serie y URL de `eas.json` en `agrotech.co`, un dominio que AgroTech no controla | Media | Corregido en AT-11-001 (§5f) |
+| ERR-54 | 14-dic | H-CLON-2 (AT-12-002 y AT-11-001) | En un equipo de 12 núcleos y 7,7 GB, `npm test` de la app en frío lanzaba 11 procesos de Jest: la memoria se agotaba y la primera prueba de 8 suites superaba los 30 s (39 fallos, 818 s) | Media (pruebas) | Corregido: `maxWorkers: 2` en la configuración de Jest de la app (284/284 en frío, 97 s) |
+| ERR-55 | 14-dic | Revisión del alojamiento (AT-11-001) | Render Free bloquea la salida a los puertos SMTP 25, 465 y 587: el driver `smtp` no podría enviar los códigos de recuperación | Alta (producción) | Corregido: driver `resend` por la API HTTPS (puerto 443), con `CORREO_API_KEY` |
 
 ## 2. Detalle del error reportado: ERR-01 «No hay conexión con el servidor»
 
@@ -438,6 +442,25 @@ siguiente paquete:
    - códigos de la bitácora que `textoDeCodigo` no traduce: el campo «vereda o dirección» y el género de «Pago: aprobado o
      rechazado».
    No se corrigió en AT-08-001 porque apareció después de la regresión final, y corregirlo obligaba a repetirla.
+
+## 5f. Preparación para producción (AT-11-001, 14-dic)
+
+| ID | Fecha | Origen | Descripción | Severidad | Estado |
+|---|---|---|---|---|---|
+| ERR-52 | 14-dic | Revisión del driver de fotos para un almacenamiento compatible con S3 (AT-11-001) | Con `FOTOS_DRIVER=s3`, **la foto de perfil fallaba siempre con 503**: el driver solo aceptaba claves `productos/…`, y la plantilla de AWS solo daba lectura pública y permiso de escritura a `productos/*`. En local (driver de disco) no se notaba | Media | Corregido: el driver acepta `productos/` y `perfiles/` (`fotos-s3.js`), y la política del bucket y el rol IAM incluyen `perfiles/*` (`infra/agrotech.yaml`). Prueba `ERR-52` en `fotos-s3.test.js` |
+| ERR-53 | 14-dic | Revisión de la configuración de producción (AT-11-001) | El remitente de serie del correo, `no-responder@agrotech.co`, es de un dominio que AgroTech no controla. En producción los avisos fallarían SPF o DKIM, o suplantarían a un tercero, y los perfiles de `eas.json` apuntaban a `api.agrotech.co` y `api-piloto.agrotech.co` | Media | Corregido: en producción `CORREO_REMITENTE` es obligatoria (`validarRemitente`, con pruebas en `produccion.test.js` y `arranque-produccion.test.js`); `eas.json` usa marcadores `*.reemplazar.invalid` (RFC 2606) |
+
+- **ERR-47 · CORREGIDO.**
+  - **Pedidos:** las etiquetas accesibles usan `cantidadDePedidos` («1 pedido», «2 pedidos») en `ventas.js` y en la ficha de usuario del administrador.
+  - **Bitácora:**
+    - `textoDeCodigo` traduce `PAGO_APROBADA`, `PAGO_RECHAZADA`, `PAGO_ANULADA`, `PAGO_ERROR` y `PAGO_PENDIENTE` con el género correcto («Pago aprobado»);
+    - la lista de campos de `PERFIL_ACTUALIZADO` se traduce («vereda o dirección», «teléfono»);
+    - la API ya no corta un nombre de campo a mitad (`resumenCampos`).
+  - **Pruebas:** `textosApi.test.js` en la app y `produccion.test.js` en la API.
+- **Respaldo de las fotos de perfil y de reporte · CORREGIDO.** Con una URL rota, la foto de perfil y la del reporte que revisa el administrador quedaban en blanco. Ahora usan `FotoConRespaldo`, con el mismo patrón que `FotoProducto`: muestran las iniciales o un aviso y lo anuncian a los lectores de pantalla. Hay 3 pruebas en `fotoProducto.test.js`.
+- **ERR-31 · en vigilancia.**
+  - En la ejecución E2E de AT-11-001 (67/67 sin reintentos) hubo 0 avisos `[base local] … se recarga`.
+  - Se sigue contando en el teléfono físico (APK).
 
 ## 6. Lecciones (para el RSGR)
 
