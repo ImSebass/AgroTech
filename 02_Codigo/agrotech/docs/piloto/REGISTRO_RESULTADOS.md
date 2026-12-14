@@ -25,7 +25,7 @@ Severidad según Nielsen (1994): **0** no es problema · **1** cosmético · **2
 |---|---|---|---|---|---|---|
 | AGRO- | | Requisitos · Diseño · Código · Datos/sync · Pruebas | | | | |
 
-Indicadores (Entrega 4, métricas de calidad):
+Indicadores (métricas de calidad):
 
 | Indicador | Fórmula | Valor | Meta |
 |---|---|---|---|
@@ -73,7 +73,7 @@ cd api && npm run piloto:informe -- --sus ../docs/piloto/datos/sus.csv --tareas 
 
 ## 6. Criterios de aceptación validados por el usuario
 
-| CA | Validación por el usuario (Entrega 2) | Tarea del guion | ¿Validado? | Evidencia |
+| CA | Validación por el usuario | Tarea del guion | ¿Validado? | Evidencia |
 |---|---|---|---|---|
 | CA-01 | Crea su cuenta e ingresa sin ayuda | P1, C1 | ☐ | |
 | CA-02 | Comprueba que no puede entrar sin sus credenciales | (demostración) | ☐ | |

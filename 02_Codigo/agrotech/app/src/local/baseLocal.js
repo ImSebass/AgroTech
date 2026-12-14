@@ -5,7 +5,7 @@ import * as Crypto from 'expo-crypto';
 import { borrarCarpetaCola, borrarFotosHuerfanas } from './archivosCola';
 
 /**
- * Base local SQLite del teléfono (Entrega 3, Ilustración 9 · RF-17 / CU-17).
+ * Base local SQLite del teléfono (RF-17 / CU-17).
  * - cola_operaciones: cambios hechos sin señal, en orden cronológico (estado PENDIENTE / ENVIANDO / CON_ERROR;
  *   al publicarse se eliminan).
  * - cache_producto / cache_pedido: copia de lo último recibido del servidor. Las columnas de filtro

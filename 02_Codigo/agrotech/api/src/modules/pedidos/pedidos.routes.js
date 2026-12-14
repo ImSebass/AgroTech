@@ -6,7 +6,7 @@ const { createPedidosRepository } = require('./pedidos.repository');
 const { createPedidosService } = require('./pedidos.service');
 
 /**
- * Rutas de pedidos (Entrega 3, Tabla 2):
+ * Rutas de pedidos (docs/API.md):
  *   POST  /pedidos                 JWT · consumidor   CU-04 (cabecera Idempotency-Key)
  *   GET   /pedidos?estado=activos  JWT                CU-15 / CU-13 (según el rol)
  *   GET   /pedidos/{id}            JWT · partes       detalle con historial y pago

@@ -30,5 +30,8 @@ test('SEG-05: la base local se compila con SQLCipher y el esquema de enlaces es 
   const sqlite = expo.plugins.find((p) => (Array.isArray(p) ? p[0] : p) === 'expo-sqlite');
   expect(sqlite).toEqual(['expo-sqlite', { useSQLCipher: true }]);
   expect(expo.scheme).toBe('agrotech');
-  expect(expo.android.package).toBe('co.edu.unipamplona.agrotech');
+  // D-4 (director, AT-11-001): identificador definitivo antes del primer APK y de registrar la app en Firebase.
+  expect(expo.android.package).toBe('com.imsebass.agrotech');
+  expect(expo.ios.bundleIdentifier).toBe('com.imsebass.agrotech');
+  expect(expo.name).toBe('AgroTech');
 });

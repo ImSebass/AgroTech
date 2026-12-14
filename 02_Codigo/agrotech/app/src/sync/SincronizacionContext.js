@@ -9,7 +9,7 @@ import {
 import { sincronizarAhora } from './motor';
 
 /**
- * Motor de sincronización en la app (clase MotorSincronizacion, Entrega 3 · CU-17).
+ * Motor de sincronización en la app (clase MotorSincronizacion · CU-17).
  * Disparadores: al iniciar sesión o abrir la app, al recuperar la red, después de encolar algo,
  * cada minuto mientras haya pendientes (reintentos periódicos, plan RSGR del riesgo 1) y al deslizar para actualizar.
  * `version` aumenta al terminar cada ciclo para que las pantallas vuelvan a leer la copia local.

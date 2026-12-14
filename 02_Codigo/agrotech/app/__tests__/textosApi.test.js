@@ -1,7 +1,7 @@
 /**
  * AT-08-001: la bitácora y los avisos muestran en palabras lo que la API envía como códigos o con emojis.
  */
-import { textoDeAviso, textoDeCodigo } from '../src/utilidades/formato';
+import { cantidadDePedidos, textoDeAviso, textoDeCodigo } from '../src/utilidades/formato';
 import { textoResultado } from '../src/pantallas/administrador/RevisarReporte';
 
 test('el resultado de un reporte decidido se lee en palabras, sin el código de la API', () => {
@@ -30,6 +30,34 @@ describe('textoDeCodigo (bitácora)', () => {
     expect(textoDeCodigo('CONTRASENA_RESTABLECIDA')).toBe('Contraseña restablecida');
     expect(textoDeCodigo('REPORTE_CREADO')).toBe('Reporte creado');
     expect(textoDeCodigo(null)).toBe('');
+  });
+
+  test('ERR-47: estados de pago con la concordancia de «pago»', () => {
+    expect(textoDeCodigo('PAGO_APROBADA')).toBe('Pago aprobado');
+    expect(textoDeCodigo('PAGO_RECHAZADA')).toBe('Pago rechazado');
+    expect(textoDeCodigo('PAGO_ANULADA')).toBe('Pago anulado');
+    expect(textoDeCodigo('PAGO_ERROR')).toBe('Pago con error');
+  });
+
+  test('ERR-47: campos del perfil actualizados, en palabras', () => {
+    expect(textoDeCodigo('veredaDireccion')).toBe('Vereda o dirección');
+    expect(textoDeCodigo('telefono,municipio')).toBe('Teléfono, municipio');
+    expect(textoDeCodigo('PERFIL_ACTUALIZADO')).toBe('Perfil actualizado');
+    // Registros anteriores a la corrección, cortados a 20 caracteres: la parte cortada se lee sin mayúsculas pegadas.
+    expect(textoDeCodigo('telefono,municipio,v')).toBe('Teléfono, municipio, v');
+  });
+});
+
+describe('ERR-47: concordancia de número en las etiquetas accesibles', () => {
+  test('ficha de usuario del administrador', () => {
+    expect(cantidadDePedidos(1, 'entregados', 'entregado')).toBe('1 pedido entregado');
+    expect(cantidadDePedidos(0, 'cancelados', 'cancelado')).toBe('0 pedidos cancelados');
+    expect(cantidadDePedidos(3, 'en curso')).toBe('3 pedidos en curso');
+  });
+
+  test('«Lo que más vende» de Mis ventas', () => {
+    expect(cantidadDePedidos(1)).toBe('1 pedido');
+    expect(cantidadDePedidos(4)).toBe('4 pedidos');
   });
 });
 

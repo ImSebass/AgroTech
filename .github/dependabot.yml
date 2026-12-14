@@ -1,27 +1,82 @@
-# Actualizaciones de dependencias (función gratuita de GitHub). Semanales y limitadas para no saturar la cola de PR.
+# Actualizaciones de dependencias (función gratuita de GitHub), AT-11-001.
+# - Versiones: una vez al mes, agrupadas por proyecto y tipo, con pocos PR abiertos a la vez y un periodo de espera
+#   (cooldown) antes de proponer una versión recién publicada.
+# - Seguridad: siempre en PR aparte (grupos applies-to: security-updates), sin esperar al calendario ni al cooldown.
+#   GitHub las limita a 10 PR abiertos, independientemente de open-pull-requests-limit.
+# - No se usa «ignore»: también bloquearía las actualizaciones de seguridad.
+# - App (Expo SDK 58): solo el lockfile, dentro de los rangos que fija el SDK. El cambio de SDK es una tarea deliberada
+#   (npx expo install --fix), nunca un PR automático.
 version: 2
 updates:
   - package-ecosystem: npm
     directory: /02_Codigo/agrotech/api
     schedule:
-      interval: weekly
-    open-pull-requests-limit: 5
+      interval: monthly
+    open-pull-requests-limit: 3
+    cooldown:
+      semver-major-days: 30
+      semver-minor-days: 7
+      semver-patch-days: 3
     labels: [dependencias, api]
+    groups:
+      api-produccion:
+        applies-to: version-updates
+        dependency-type: production
+        patterns: ['*']
+        update-types: [minor, patch]
+      api-desarrollo:
+        applies-to: version-updates
+        dependency-type: development
+        patterns: ['*']
+        update-types: [minor, patch]
+      api-seguridad:
+        applies-to: security-updates
+        patterns: ['*']
+
   - package-ecosystem: npm
     directory: /02_Codigo/agrotech/app
     schedule:
-      interval: weekly
-    open-pull-requests-limit: 5
+      interval: monthly
+    versioning-strategy: lockfile-only
+    open-pull-requests-limit: 2
+    cooldown:
+      semver-major-days: 30
+      semver-minor-days: 7
+      semver-patch-days: 3
     labels: [dependencias, app]
+    groups:
+      app-dependencias:
+        applies-to: version-updates
+        patterns: ['*']
+      app-seguridad:
+        applies-to: security-updates
+        patterns: ['*']
+
   - package-ecosystem: npm
     directory: /02_Codigo/agrotech/e2e
     schedule:
-      interval: weekly
-    open-pull-requests-limit: 5
+      interval: monthly
+    open-pull-requests-limit: 2
+    cooldown:
+      semver-major-days: 30
+      semver-minor-days: 7
+      semver-patch-days: 3
     labels: [dependencias, pruebas]
+    groups:
+      e2e-dependencias:
+        applies-to: version-updates
+        patterns: ['*']
+        update-types: [minor, patch]
+      e2e-seguridad:
+        applies-to: security-updates
+        patterns: ['*']
+
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: weekly
-    open-pull-requests-limit: 5
+      interval: monthly
+    open-pull-requests-limit: 2
     labels: [dependencias, ci]
+    groups:
+      acciones:
+        patterns: ['*']

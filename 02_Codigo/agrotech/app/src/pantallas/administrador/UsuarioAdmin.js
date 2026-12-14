@@ -9,7 +9,7 @@ import { Icono } from '../../componentes/Icono';
 import { api } from '../../api/cliente';
 import { fechaCorta } from '../../componentes/TarjetaPedido';
 import { mensajeDeError } from '../../validacion/cuenta';
-import { iniciales } from '../../utilidades/formato';
+import { cantidadDePedidos, iniciales } from '../../utilidades/formato';
 import { marco, partible } from '../../tema/pantalla';
 import { colores, espacio, grosor, medida, radio, tamanoIcono, tipo } from '../../tema/tema';
 
@@ -91,9 +91,9 @@ export default function UsuarioAdmin() {
       <View style={styles.caja}>
         <Text style={styles.subtitulo}>Historial</Text>
         <View style={styles.cifras}>
-          <Cifra valor={h.pedidosEntregados} etiqueta="entregados" />
-          <Cifra valor={h.pedidosCancelados} etiqueta="cancelados" />
-          <Cifra valor={h.pedidosEnCurso} etiqueta="en curso" />
+          <Cifra valor={h.pedidosEntregados} etiqueta="entregados" singular="entregado" />
+          <Cifra valor={h.pedidosCancelados} etiqueta="cancelados" singular="cancelado" />
+          <Cifra valor={h.pedidosEnCurso} etiqueta="en curso" singular="en curso" />
         </View>
         <Text style={styles.dato}>Reportes recibidos: {h.reportesRecibidos} (confirmados {h.reportesConfirmados}). Reportes hechos: {h.reportesHechos}.</Text>
         {h.calificacion ? (
@@ -151,9 +151,10 @@ function Dato({ icono, texto }) {
   );
 }
 
-function Cifra({ valor, etiqueta }) {
+// ERR-47: concordancia de número en la etiqueta accesible («1 pedido entregado», «3 pedidos entregados»).
+function Cifra({ valor, etiqueta, singular }) {
   return (
-    <View style={styles.cifra} accessible accessibilityLabel={`${valor} pedidos ${etiqueta}`}>
+    <View style={styles.cifra} accessible accessibilityLabel={cantidadDePedidos(valor, etiqueta, singular)}>
       <Text style={styles.cifraValor}>{valor}</Text>
       <Text style={styles.cifraEtiqueta}>{etiqueta}</Text>
     </View>

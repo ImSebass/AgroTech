@@ -65,7 +65,7 @@ afterAll(async () => {
   await pool.end();
 });
 
-describe('Servidor WebSocket (tiempo real · Entrega 3)', () => {
+describe('Servidor WebSocket (tiempo real)', () => {
   test('CA-06: el productor conectado recibe el pedido nuevo en tiempo real', async () => {
     const wsRosa = await conectar(rosa.token);
     const [pedido] = (await confirmar(andres.token, uuid(), { items: [{ idProducto: papa.id, cantidad: 1 }] })).body.pedidos;

@@ -22,22 +22,25 @@
     },
     "piloto": {
       "extends": "base",
+      "environment": "preview",
       "distribution": "internal",
+      "autoIncrement": true,
       "android": {
         "buildType": "apk"
       },
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://api-piloto.agrotech.co"
+        "EXPO_PUBLIC_API_URL": "https://api-piloto.reemplazar.invalid"
       }
     },
     "produccion": {
       "extends": "base",
+      "environment": "production",
       "autoIncrement": true,
       "android": {
         "buildType": "app-bundle"
       },
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://api.agrotech.co"
+        "EXPO_PUBLIC_API_URL": "https://api.reemplazar.invalid"
       }
     }
   },

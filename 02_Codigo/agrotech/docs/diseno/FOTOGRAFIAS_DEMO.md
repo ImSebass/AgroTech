@@ -29,8 +29,8 @@ plátano y tomate). Cada carpeta tiene su `ATRIBUCIONES.md`.
   incluye por cortesía). No se venden copias sin modificar ni se suben a otros bancos de imágenes; tampoco se sugiere
   que las personas o marcas de la foto respalden AgroTech.
 - Dónde aparece la atribución: en la descripción de cada publicación de demostración (visible en la ficha del producto),
-  en este documento y en los `ATRIBUCIONES.md`. Si las fotos se usan en otro medio (por ejemplo, capturas para la
-  documentación académica), la atribución de las fotos CC debe acompañarlas.
+  en este documento y en los `ATRIBUCIONES.md`. Si las fotos se usan en otro medio (por ejemplo, capturas para
+  documentación o presentaciones), la atribución de las fotos CC debe acompañarlas.
 - Ninguna foto tiene marca de agua, logotipo ni texto comercial.
 
 ## Procesamiento

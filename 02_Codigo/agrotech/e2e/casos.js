@@ -1,5 +1,5 @@
 /**
- * Catálogo de casos de prueba del MVP (Entrega 4, tabla "Casos de prueba del MVP", v2.1).
+ * Catálogo de casos de prueba del MVP (tabla "Casos de prueba del MVP", v2.1).
  * `modo` indica cómo se ejecuta cada caso en esta suite:
  *   api        → caja negra contra la API REST / WebSocket (proyecto "api")
  *   ui         → caja negra sobre la app en el navegador (proyecto "ui")

@@ -1,7 +1,7 @@
 /**
  * Reportero de trazabilidad CP → resultado (AGRO-14).
  * Cruza el catálogo de casos (casos.js) con las pruebas etiquetadas @CP-xx y escribe:
- *   resultados/informe-cp.md    matriz lista para pegar en el informe de pruebas (Entrega 4)
+ *   resultados/informe-cp.md    matriz lista para pegar en el informe de pruebas
  *   resultados/informe-cp.json  los mismos datos para otras herramientas
  * Un caso PASA solo si todas sus pruebas pasaron en todos los proyectos donde se ejecutó.
  */

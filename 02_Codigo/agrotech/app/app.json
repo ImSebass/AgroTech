@@ -8,10 +8,10 @@
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "co.edu.unipamplona.agrotech"
+      "bundleIdentifier": "com.imsebass.agrotech"
     },
     "android": {
-      "package": "co.edu.unipamplona.agrotech",
+      "package": "com.imsebass.agrotech",
       "adaptiveIcon": {
         "backgroundColor": "#E8F5E9",
         "foregroundImage": "./assets/android-icon-foreground.png",

@@ -2,7 +2,7 @@
 'use strict';
 
 /**
- * npm run sembrar — datos de demostración para la sustentación, la capacitación y el piloto (AGRO-15).
+ * npm run sembrar — datos de demostración para presentaciones, la capacitación y el piloto (AGRO-15).
  *
  * Usa solo la API pública (como la app): registro, publicación con foto, pedidos, chat y calificación.
  * Es idempotente: los identificadores salen de una semilla fija, así que ejecutarlo de nuevo no duplica nada

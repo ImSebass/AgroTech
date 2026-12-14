@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Image, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { CampoTexto } from './CampoTexto';
+import { FotoConRespaldo } from './FotoConRespaldo';
 import { BotonGrande } from './BotonGrande';
 import { Aviso } from './Aviso';
 import { SelectorMunicipio } from './SelectorMunicipio';
@@ -131,9 +132,10 @@ export function PantallaPerfil() {
       <ScrollView contentContainerStyle={marco.contenido} keyboardShouldPersistTaps="handled">
         {/* Identidad: foto (o iniciales), nombre y tipo de cuenta; el tipo no se edita aquí. */}
         <View style={styles.identidad}>
-          {fotoUrl
-            ? <Image source={{ uri: fotoUrl }} style={styles.foto} accessibilityLabel="Foto de perfil" testID="foto-perfil" />
-            : <View style={[styles.foto, styles.sinFoto]}><Text style={styles.iniciales}>{iniciales(nombre)}</Text></View>}
+          <FotoConRespaldo
+            uri={fotoUrl} style={styles.foto} accessibilityLabel="Foto de perfil" testID="foto-perfil"
+            respaldo={<View style={[styles.foto, styles.sinFoto]} testID="foto-perfil-respaldo"><Text style={styles.iniciales}>{iniciales(nombre)}</Text></View>}
+          />
           <View style={styles.identidadTexto}>
             <Text style={styles.nombre}>{nombre}</Text>
             <View style={styles.rolFila}>

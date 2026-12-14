@@ -83,7 +83,7 @@ Avisos push (RF-16a · Firebase Cloud Messaging):
 | Dónde | Qué |
 |---|---|
 | API · `FCM_CREDENCIALES` | Ruta al JSON de la cuenta de servicio (consola de Firebase → Configuración del proyecto → Cuentas de servicio). Sin ella el push queda desactivado y los avisos llegan solo por WebSocket |
-| App · `app/google-services.json` | Archivo de la app Android registrada en Firebase con el paquete `co.edu.unipamplona.agrotech`. En EAS: variable de tipo archivo `GOOGLE_SERVICES_JSON` (ver `app.config.js`) |
+| App · `app/google-services.json` | Archivo de la app Android registrada en Firebase con el paquete `com.imsebass.agrotech`. En EAS: variable de tipo archivo `GOOGLE_SERVICES_JSON` (ver `app.config.js`) |
 | Teléfono | El push se prueba con una compilación de desarrollo o con el APK |
 
 Ninguno de los dos archivos de Firebase se sube al repositorio (`.gitignore`).

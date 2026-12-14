@@ -2,6 +2,7 @@
 
 const crypto = require('node:crypto');
 const fs = require('node:fs');
+const { credencialesFcm } = require('../../config/politicas');
 
 const URL_TOKEN = 'https://oauth2.googleapis.com/token';
 const ALCANCE = 'https://www.googleapis.com/auth/firebase.messaging';
@@ -76,10 +77,13 @@ function createFcm({ cuentaServicio, fetch = globalThis.fetch, ahora = () => Dat
   };
 }
 
-/** Lee la cuenta de servicio de FCM_CREDENCIALES (ruta al JSON descargado de la consola de Firebase). */
-function fcmDesdeConfig(ruta) {
-  if (!ruta) return null;
-  return createFcm({ cuentaServicio: JSON.parse(fs.readFileSync(ruta, 'utf8')) });
+/**
+ * Lee la cuenta de servicio de FCM_CREDENCIALES (ruta al JSON descargado de la consola de Firebase, p. ej. un archivo
+ * secreto del alojamiento) o de FCM_CREDENCIALES_JSON (su contenido). Sin ninguna, los avisos push quedan desactivados.
+ */
+function fcmDesdeConfig(ruta, contenido = '') {
+  const cuentaServicio = credencialesFcm({ ruta, contenido, leerArchivo: (r) => fs.readFileSync(r, 'utf8') });
+  return cuentaServicio ? createFcm({ cuentaServicio }) : null;
 }
 
 module.exports = { createFcm, fcmDesdeConfig, ErrorTemporalFcm };

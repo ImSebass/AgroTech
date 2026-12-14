@@ -4,7 +4,7 @@
 |---|---|
 | Objetivo | Comprobar con productores de la asociación que los 5 wireframes de tareas críticas se entienden y se pueden recorrer sin ayuda, antes del piloto |
 | Fecha | 13/10/2026 (EDT 5.4 del cronograma) · duración 1 día |
-| Responsable | Julio Carrillo (ejecuta) · Julio Durán (aprueba) |
+| Roles | Moderación (ejecuta) · responsable del producto (aprueba); las personas se anotan en la planilla de la sesión |
 | Insumo | `AgroTech_10_Wireframes_UCD` (5 pantallas) impreso en tamaño real de teléfono, una hoja por pantalla y por estado |
 | Participantes | 5 productores (distintos a los del piloto) con diferente experiencia con el celular |
 | Método | Prototipo en papel con el moderador como «computador» (cambia la hoja según lo que la persona toca) + prueba de reconocimiento de íconos + comparación con la pantalla ya implementada |

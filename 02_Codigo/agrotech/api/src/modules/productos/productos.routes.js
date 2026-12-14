@@ -9,7 +9,7 @@ const { createProductosService } = require('./productos.service');
 const { createProductosController } = require('./productos.controller');
 
 /**
- * Rutas de productos (Entrega 3, tabla de recursos de la API):
+ * Rutas de productos (tabla de recursos de docs/API.md):
  *   GET   /productos          JWT              CU-03 catálogo paginado con filtros
  *   GET   /productos/mios     JWT · productor  "Mis productos"
  *   GET   /productos/{id}     JWT              CU-03 paso 3 detalle

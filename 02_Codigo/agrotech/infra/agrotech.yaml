@@ -1,8 +1,8 @@
 AWSTemplateFormatVersion: '2010-09-09'
 Description: >-
-  AgroTech (AGRO-16) - Entorno de produccion segun el diagrama de despliegue (Entrega 3):
+  AgroTech (AGRO-16) - Entorno de produccion segun el diagrama de despliegue:
   ALB HTTPS/WSS -> EC2 (Node.js 22, API + WebSocket + tareas) -> RDS PostgreSQL 17 + PostGIS en subred privada;
-  fotos en S3 (lectura publica solo de productos/); secretos en SSM Parameter Store y Secrets Manager.
+  fotos en S3 (lectura publica solo de productos/ y perfiles/); secretos en SSM Parameter Store y Secrets Manager.
 
 Metadata:
   AWS::CloudFormation::Interface:
@@ -176,7 +176,7 @@ Resources:
       PublicAccessBlockConfiguration:
         BlockPublicAcls: true
         IgnorePublicAcls: true
-        BlockPublicPolicy: false # la politica de abajo publica solo productos/
+        BlockPublicPolicy: false # la politica de abajo publica solo productos/ y perfiles/
         RestrictPublicBuckets: false
       CorsConfiguration:
         CorsRules: [{ AllowedMethods: [GET, HEAD], AllowedOrigins: ['*'], MaxAge: 86400 }]
@@ -187,11 +187,11 @@ Resources:
       PolicyDocument:
         Version: '2012-10-17'
         Statement:
-          - Sid: LecturaPublicaDeFotosDeProductos
+          - Sid: LecturaPublicaDeFotos
             Effect: Allow
             Principal: '*'
             Action: s3:GetObject
-            Resource: !Sub '${BucketImagenes.Arn}/productos/*'
+            Resource: [!Sub '${BucketImagenes.Arn}/productos/*', !Sub '${BucketImagenes.Arn}/perfiles/*']
           - Sid: SoloHttps
             Effect: Deny
             Principal: '*'
@@ -283,10 +283,10 @@ Resources:
           PolicyDocument:
             Version: '2012-10-17'
             Statement:
-              - Sid: FotosDeProductos
+              - Sid: FotosDeProductosYPerfiles
                 Effect: Allow
                 Action: [s3:PutObject, s3:DeleteObject]
-                Resource: !Sub '${BucketImagenes.Arn}/productos/*'
+                Resource: [!Sub '${BucketImagenes.Arn}/productos/*', !Sub '${BucketImagenes.Arn}/perfiles/*']
               - Sid: LeerVersiones
                 Effect: Allow
                 Action: s3:GetObject

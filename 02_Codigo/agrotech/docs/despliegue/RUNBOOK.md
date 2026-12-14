@@ -1,6 +1,10 @@
 # Runbook de producción · AGRO-16
 
-Entorno de producción de AgroTech en AWS, según el **diagrama de despliegue** (Entrega 3, `AgroTech_07_Despliegue`).
+> **AT-11-001 (14/12/2026):** este runbook describe la alternativa **de pago** en AWS (ADR-002). La producción propuesta es
+> gratuita (Render, Neon y Firebase): ver [ARQUITECTURA_PRODUCCION.md](ARQUITECTURA_PRODUCCION.md) y
+> [PLAN_DESPLIEGUE.md](PLAN_DESPLIEGUE.md). Este documento se conserva sin cambios de procedimiento.
+
+Entorno de producción de AgroTech en AWS, según el **diagrama de despliegue** (`AgroTech_07_Despliegue`).
 
 ## 1. Arquitectura desplegada
 
@@ -29,7 +33,7 @@ flowchart LR
 
 | # | Requisito | Cómo |
 |---|---|---|
-| 1 | Cuenta de AWS (créditos de AWS Academy o capa gratuita) y AWS CLI v2 configurada | `aws sts get-caller-identity` |
+| 1 | Cuenta de AWS (capa gratuita o créditos) y AWS CLI v2 configurada | `aws sts get-caller-identity` |
 | 2 | Dominio para la API (p. ej. `api.agrotech.co`) | Registrador o Route 53 |
 | 3 | Certificado ACM en `us-east-1` validado por DNS | `aws acm request-certificate --domain-name api.agrotech.co --validation-method DNS` |
 | 4 | Llaves de Wompi (sandbox para el piloto, producción al salir) | comercios.wompi.co → Desarrolladores |
@@ -134,4 +138,4 @@ aws ssm put-parameter --type SecureString --name $P/FCM_CREDENCIALES_JSON    --v
 | S3, Secrets Manager, CloudWatch, SNS | < 2 |
 | **Total** | **≈ 55** |
 
-Valores de referencia sujetos a cambio: confirmar en la calculadora de precios de AWS o con los créditos asignados a la asignatura. Para el piloto se puede usar `TipoInstancia=t3.micro`.
+Valores de referencia sujetos a cambio: confirmar en la calculadora de precios de AWS o con los créditos disponibles en la cuenta. Para el piloto se puede usar `TipoInstancia=t3.micro`.

@@ -31,8 +31,8 @@
 
 | Fecha | Versión | Suite | Entorno | Resultado | Fuente |
 |---|---|---|---|---|---|
-| 15/11 | 1.1.0 | API Jest | Ejecución oficial de la Entrega 5 | 232/232 · cobertura 95,67 % de líneas | Entrega 5, §5.1 |
-| 15/11 | 1.1.0 | App Jest | Ejecución oficial de la Entrega 5 | 87/87 | Entrega 5, §5.1 |
+| 15/11 | 1.1.0 | API Jest | Ejecución de referencia de la versión 1.1.0 | 232/232 · cobertura 95,67 % de líneas | Informe de pruebas del sistema v1.1.0 |
+| 15/11 | 1.1.0 | App Jest | Ejecución de referencia de la versión 1.1.0 | 87/87 | Informe de pruebas del sistema v1.1.0 |
 | 16/11 | 1.1.1 | API Jest / app Jest | Tras corregir ERR-01 … ERR-13 | 244/244 · 97/97 | REGISTRO_DE_ERRORES.md §5 |
 | 16/11 04:23 UTC | 1.1.1 | Sistema CP-01…CP-30 (Playwright) | API `:3999`, web `:8090`, Chromium Pixel 7 | 51/51 pruebas · 28 PASA · 2 MANUAL · 60,9 s | INFORME_PRUEBAS_SISTEMA.md |
 | 16/11 07:22 UTC | 1.1.1 | Banco BP-001…BP-103 | Ídem | 100/100 PASA · 3 manuales · 555 llamadas HTTP · 3 repeticiones 300/300 | BANCO_PRUEBAS.md, RETOS_BANCO.md |
