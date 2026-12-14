@@ -16,7 +16,7 @@
   "license": "UNLICENSED",
   "devDependencies": {
     "@eslint/js": "10.0.1",
-    "@playwright/test": "1.65.2",
+    "@playwright/test": "1.66.0",
     "eslint": "10.16.0",
     "globals": "17.13.0",
     "ws": "^8.22.0"
