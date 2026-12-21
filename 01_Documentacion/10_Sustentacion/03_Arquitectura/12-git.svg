@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1360 680">
+<rect width="1360" height="680" fill="white"/>
+<defs><marker id="end" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0 0L10 4L0 8Z" fill="#79563a"/></marker></defs>
+<text x="45" y="67" font-size="39" font-family="Arial" fill="#20352e" font-weight="700">Control del desarrollo y publicación aplazada</text>
+<line x1="385" y1="322.5" x2="515" y2="322.5" stroke="#79563a" stroke-width="4" marker-end="url(#end)"/>
+<line x1="835" y1="322.5" x2="965" y2="322.5" stroke="#79563a" stroke-width="4" marker-end="url(#end)"/>
+<rect x="65" y="230" width="320" height="185" rx="14" fill="#edf5f0" stroke="#b4ccc0" stroke-width="3"/>
+<text x="82" y="271" font-size="29" font-family="Arial" fill="#20352e" font-weight="700">Main público</text>
+<text x="83" y="306" font-size="25" font-family="Arial" fill="#20352e" font-weight="400">Repositorio</text>
+<text x="83" y="335" font-size="25" font-family="Arial" fill="#20352e" font-weight="400">GeronDevOps; PR</text>
+<text x="83" y="364" font-size="25" font-family="Arial" fill="#20352e" font-weight="400">existentes.</text>
+<rect x="515" y="230" width="320" height="185" rx="14" fill="#edf5f0" stroke="#b4ccc0" stroke-width="3"/>
+<text x="532" y="271" font-size="29" font-family="Arial" fill="#20352e" font-weight="700">M11-B local</text>
+<text x="533" y="306" font-size="25" font-family="Arial" fill="#20352e" font-weight="400">Versión integral</text>
+<text x="533" y="335" font-size="25" font-family="Arial" fill="#20352e" font-weight="400">aceptada internamente.</text>
+<rect x="965" y="230" width="320" height="185" rx="14" fill="#edf5f0" stroke="#b4ccc0" stroke-width="3"/>
+<text x="982" y="271" font-size="29" font-family="Arial" fill="#20352e" font-weight="700">Candidata local</text>
+<text x="983" y="306" font-size="25" font-family="Arial" fill="#20352e" font-weight="400">Tres commits revisados</text>
+<text x="983" y="335" font-size="25" font-family="Arial" fill="#20352e" font-weight="400">sobre el main público.</text>
+<text x="45" y="635" font-size="20" font-family="Arial" fill="#545e59" font-weight="400">La flecha expresa la transición de trabajo, no la ascendencia privada de la candidata pública.</text>
+</svg>

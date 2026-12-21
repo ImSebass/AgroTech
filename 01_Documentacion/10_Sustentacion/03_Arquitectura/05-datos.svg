@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1360 680">
+<rect width="1360" height="680" fill="white"/>
+<defs><marker id="end" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0 0L10 4L0 8Z" fill="#79563a"/></marker></defs>
+<text x="45" y="67" font-size="39" font-family="Arial" fill="#20352e" font-weight="700">Modelo relacional: núcleo de pedidos</text>
+<line x1="365" y1="174.5" x2="542" y2="173.5" stroke="#79563a" stroke-width="4" marker-end="url(#end)"/>
+<text x="440.0" y="165.0" font-size="20" font-family="Arial" fill="#59534e" font-weight="400">1 / N</text>
+<line x1="215.0" y1="242" x2="692.0" y2="402" stroke="#79563a" stroke-width="4" marker-end="url(#end)"/>
+<text x="429.2" y="313.0" font-size="20" font-family="Arial" fill="#59534e" font-weight="400">participa</text>
+<line x1="842" y1="474.5" x2="1028" y2="321.0" stroke="#79563a" stroke-width="4" marker-end="url(#end)"/>
+<text x="921.5" y="388.75" font-size="20" font-family="Arial" fill="#59534e" font-weight="400">1 / N</text>
+<line x1="842" y1="173.5" x2="1028" y2="321.0" stroke="#79563a" stroke-width="4" marker-end="url(#end)"/>
+<text x="921.5" y="238.25" font-size="20" font-family="Arial" fill="#59534e" font-weight="400">1 / N</text>
+<line x1="542" y1="474.5" x2="365" y2="473.5" stroke="#79563a" stroke-width="4" marker-end="url(#end)"/>
+<text x="437.3" y="465.0" font-size="20" font-family="Arial" fill="#59534e" font-weight="400">asocia</text>
+<rect x="65" y="107" width="300" height="135" rx="14" fill="#edf5f0" stroke="#b4ccc0" stroke-width="3"/>
+<text x="82" y="148" font-size="29" font-family="Arial" fill="#20352e" font-weight="700">Usuario</text>
+<text x="83" y="183" font-size="25" font-family="Arial" fill="#20352e" font-weight="400">Productor,</text>
+<text x="83" y="212" font-size="25" font-family="Arial" fill="#20352e" font-weight="400">consumidor o</text>
+<text x="83" y="241" font-size="25" font-family="Arial" fill="#20352e" font-weight="400">administrador.</text>
+<rect x="542" y="106" width="300" height="135" rx="14" fill="#edf5f0" stroke="#b4ccc0" stroke-width="3"/>
+<text x="559" y="147" font-size="29" font-family="Arial" fill="#20352e" font-weight="700">Producto</text>
+<text x="560" y="182" font-size="25" font-family="Arial" fill="#20352e" font-weight="400">Pertenece al</text>
+<text x="560" y="211" font-size="25" font-family="Arial" fill="#20352e" font-weight="400">productor. Stock y</text>
+<text x="560" y="240" font-size="25" font-family="Arial" fill="#20352e" font-weight="400">precio.</text>
+<rect x="1028" y="251" width="285" height="140" rx="14" fill="#edf5f0" stroke="#b4ccc0" stroke-width="3"/>
+<text x="1045" y="292" font-size="29" font-family="Arial" fill="#20352e" font-weight="700">Detalle de pedido</text>
+<text x="1046" y="327" font-size="25" font-family="Arial" fill="#20352e" font-weight="400">Producto, cantidad</text>
+<text x="1046" y="356" font-size="25" font-family="Arial" fill="#20352e" font-weight="400">y precio acordado.</text>
+<rect x="542" y="402" width="300" height="145" rx="14" fill="#edf5f0" stroke="#b4ccc0" stroke-width="3"/>
+<text x="559" y="443" font-size="29" font-family="Arial" fill="#20352e" font-weight="700">Pedido</text>
+<text x="560" y="478" font-size="25" font-family="Arial" fill="#20352e" font-weight="400">Comprador, productor</text>
+<text x="560" y="507" font-size="25" font-family="Arial" fill="#20352e" font-weight="400">y etapa.</text>
+<rect x="65" y="401" width="300" height="145" rx="14" fill="#edf5f0" stroke="#b4ccc0" stroke-width="3"/>
+<text x="82" y="442" font-size="29" font-family="Arial" fill="#20352e" font-weight="700">Mensaje / pago</text>
+<text x="83" y="477" font-size="25" font-family="Arial" fill="#20352e" font-weight="400">Contexto asociado al</text>
+<text x="83" y="506" font-size="25" font-family="Arial" fill="#20352e" font-weight="400">pedido.</text>
+<text x="45" y="635" font-size="20" font-family="Arial" fill="#545e59" font-weight="400">Vista parcial: 19 tablas de dominio declaradas en migraciones base y de asistencia. Borrador y solicitud</text>
+<text x="45" y="657" font-size="20" font-family="Arial" fill="#545e59" font-weight="400">de IA se vinculan al productor.</text>
+</svg>

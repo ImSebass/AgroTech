@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1360 680">
+<rect width="1360" height="680" fill="white"/>
+<defs><marker id="end" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0 0L10 4L0 8Z" fill="#79563a"/></marker></defs>
+<text x="45" y="67" font-size="39" font-family="Arial" fill="#20352e" font-weight="700">Secuencia de publicación</text>
+<line x1="370" y1="215.0" x2="500" y2="215.0" stroke="#79563a" stroke-width="4" marker-end="url(#end)"/>
+<line x1="800" y1="215.0" x2="930" y2="215.0" stroke="#79563a" stroke-width="4" marker-end="url(#end)"/>
+<line x1="1080.0" y1="290" x2="1080.0" y2="400" stroke="#79563a" stroke-width="4" marker-end="url(#end)"/>
+<line x1="930" y1="475.0" x2="800" y2="475.0" stroke="#79563a" stroke-width="4" marker-end="url(#end)"/>
+<line x1="500" y1="475.0" x2="370" y2="475.0" stroke="#79563a" stroke-width="4" marker-end="url(#end)"/>
+<rect x="70" y="140" width="300" height="150" rx="14" fill="#edf5f0" stroke="#b4ccc0" stroke-width="3"/>
+<text x="87" y="181" font-size="29" font-family="Arial" fill="#20352e" font-weight="700">Productor</text>
+<text x="88" y="216" font-size="25" font-family="Arial" fill="#20352e" font-weight="400">Abre formulario y</text>
+<text x="88" y="245" font-size="25" font-family="Arial" fill="#20352e" font-weight="400">elabora borrador.</text>
+<rect x="500" y="140" width="300" height="150" rx="14" fill="#edf5f0" stroke="#b4ccc0" stroke-width="3"/>
+<text x="517" y="181" font-size="29" font-family="Arial" fill="#20352e" font-weight="700">Producto</text>
+<text x="518" y="216" font-size="25" font-family="Arial" fill="#20352e" font-weight="400">Foto o asistencia</text>
+<text x="518" y="245" font-size="25" font-family="Arial" fill="#20352e" font-weight="400">opcional.</text>
+<rect x="930" y="140" width="300" height="150" rx="14" fill="#edf5f0" stroke="#b4ccc0" stroke-width="3"/>
+<text x="947" y="181" font-size="29" font-family="Arial" fill="#20352e" font-weight="700">Datos de venta</text>
+<text x="948" y="216" font-size="25" font-family="Arial" fill="#20352e" font-weight="400">Precio, cantidad y</text>
+<text x="948" y="245" font-size="25" font-family="Arial" fill="#20352e" font-weight="400">municipio.</text>
+<rect x="930" y="400" width="300" height="150" rx="14" fill="#edf5f0" stroke="#b4ccc0" stroke-width="3"/>
+<text x="947" y="441" font-size="29" font-family="Arial" fill="#20352e" font-weight="700">Vista previa</text>
+<text x="948" y="476" font-size="25" font-family="Arial" fill="#20352e" font-weight="400">Verifica datos y</text>
+<text x="948" y="505" font-size="25" font-family="Arial" fill="#20352e" font-weight="400">confirma.</text>
+<rect x="500" y="400" width="300" height="150" rx="14" fill="#edf5f0" stroke="#b4ccc0" stroke-width="3"/>
+<text x="517" y="441" font-size="29" font-family="Arial" fill="#20352e" font-weight="700">API</text>
+<text x="518" y="476" font-size="25" font-family="Arial" fill="#20352e" font-weight="400">Valida rol, campos y</text>
+<text x="518" y="505" font-size="25" font-family="Arial" fill="#20352e" font-weight="400">procedencia.</text>
+<rect x="70" y="400" width="300" height="150" rx="14" fill="#edf5f0" stroke="#b4ccc0" stroke-width="3"/>
+<text x="87" y="441" font-size="29" font-family="Arial" fill="#20352e" font-weight="700">Catálogo</text>
+<text x="88" y="476" font-size="25" font-family="Arial" fill="#20352e" font-weight="400">Publicación activa o</text>
+<text x="88" y="505" font-size="25" font-family="Arial" fill="#20352e" font-weight="400">pendiente local.</text>
+<text x="45" y="635" font-size="20" font-family="Arial" fill="#545e59" font-weight="400">La confirmación online valida el borrador en la API. La publicación offline sin portada IA usa la cola</text>
+<text x="45" y="657" font-size="20" font-family="Arial" fill="#545e59" font-weight="400">correspondiente.</text>
+</svg>

@@ -5,15 +5,17 @@ Cuando se detiene, retira todo lo que creó.
 
 ## Requisitos
 
-- Docker Desktop en marcha, con la imagen `postgis/postgis:17-3.5` ya descargada (el comando usa `--pull never` y no
+- Docker en marcha (Docker Engine en Linux o Docker Desktop en Windows), con la imagen `postgis/postgis:17-3.5` ya descargada (el comando usa `--pull never` y no
   descarga nada).
 - Las dependencias de `api/` y `app/` ya instaladas (`npm ci`).
 - Libres los puertos 4100 (API), 4101 (pago simulado), 5436 (base de datos) y 8100 (web), solo en 127.0.0.1.
 
 ## Uso
 
-```powershell
-node C:\Users\jusec\Proyectos\AgroTech\02_Codigo\agrotech\revision\iniciar.js
+Desde `02_Codigo/agrotech`, igual en Linux y en Windows:
+
+```bash
+node revision/iniciar.js
 ```
 
 Tarda uno o dos minutos, porque exporta la app web. Después imprime la tabla de cuentas y la dirección
@@ -25,9 +27,9 @@ quedan libres.
 
 | Rol | Correo | Contraseña |
 |---|---|---|
-| Productores | `rosa@`, `luis@`, `marta@` y `jorge@demo.agrotech.co` | `cosecha2026` |
-| Consumidores | `andres@` y `maria@demo.agrotech.co` | `cosecha2026` |
-| Administrador | `admin@demo.agrotech.co` | `moderar2026` |
+| Productores | `rosa@`, `luis@`, `marta@` y `jorge@agrotech-demo.test` | `cosecha2026` |
+| Consumidores | `andres@` y `maria@agrotech-demo.test` | `cosecha2026` |
+| Administrador | `admin@agrotech-demo.test` | `moderar2026` |
 
 Todas las cuentas son ficticias y solo existen en la base temporal de esa ejecución.
 
@@ -96,8 +98,8 @@ AgroTech sigue abierta detrás. El simulador no es Wompi y no cobra dinero.
 
 ## Comprobación automática
 
-```powershell
-node C:\Users\jusec\Proyectos\AgroTech\02_Codigo\agrotech\revision\iniciar.js --comprobar <carpeta>
+```bash
+node revision/iniciar.js --comprobar <carpeta>
 ```
 
 Arranca el entorno y comprueba:
@@ -113,8 +115,8 @@ Después se detiene y comprueba la parada limpia y que Docker no ha cambiado fue
 
 ## Si algo queda a medias
 
-```powershell
-node C:\Users\jusec\Proyectos\AgroTech\02_Codigo\agrotech\revision\iniciar.js --detener
+```bash
+node revision/iniciar.js --detener
 ```
 
 Sirve si la revisión se cerró sin Ctrl+C, por ejemplo al cerrar la ventana. Retira dos cosas:
@@ -131,7 +133,7 @@ No toca nada más.
 | Síntoma | Causa | Qué hacer |
 |---|---|---|
 | «Puertos ocupados: …» y no arranca | Otra revisión sigue en marcha, o un programa usa ese puerto | Cierre la otra ventana con Ctrl+C. Si no queda ninguna, cierre el programa que use el puerto y vuelva a intentarlo |
-| Falla el arranque del contenedor con un error de Docker | Docker Desktop está cerrado o todavía arrancando | Abra Docker Desktop, espere a que diga que está en marcha y repita el comando |
+| Falla el arranque del contenedor con un error de Docker | Docker está cerrado o todavía arrancando | En Linux, `sudo systemctl start docker`. En Windows, abra Docker Desktop y espere. Después repita el comando |
 | Docker dice que no encuentra la imagen `postgis/postgis:17-3.5` | La imagen no está descargada: el comando usa `--pull never` y no descarga nada | Hay que descargar la imagen aparte; el comando nunca hace `docker pull` |
 | «Quedó el contenedor de una revisión anterior» | Una ejecución anterior se interrumpió | Ejecute `--detener`, que lo retira solo si lleva la etiqueta de la revisión |
 | «Existe un contenedor … que no es de la revisión» | Otro contenedor usa el nombre `agrotech-revision-pg` | El comando no lo toca: renómbrelo o retírelo usted |
@@ -139,7 +141,7 @@ No toca nada más.
 | Al recargar el navegador en una pantalla interna se vuelve al inicio del rol | La app restaura la sesión antes de abrir la ruta | Es el comportamiento actual, no un fallo de la revisión: navegue de nuevo desde el inicio |
 | Tras recargar, la página se recarga sola una o dos veces y aparece `[base local] … se recarga` en la consola | La copia local del navegador seguía ocupada por la página anterior (ERR-31) | Es la recuperación prevista: como mucho 3 recargas seguidas, sin borrar datos. Si persiste, cierre otras pestañas de la app y vuelva a entrar |
 | Al abrir AgroTech en una segunda pestaña, se recarga tres veces y queda en la bienvenida | La primera pestaña sigue usando la copia local; la segunda no la puede abrir y no restaura la sesión (ERR-45) | Use una sola pestaña de AgroTech. Cierre la segunda y vuelva a la primera; si la cerró, entre de nuevo con su cuenta |
-| Windows pregunta por el cortafuegos | Un proceso abre un puerto | Puede cancelar: todo escucha solo en 127.0.0.1 y no necesita permisos de red. No use `permitir-firewall.cmd` |
+| Windows pregunta por el cortafuegos | Un proceso abre un puerto | Puede cancelar: todo escucha solo en 127.0.0.1 y no necesita permisos de red. |
 | Cerró la ventana sin Ctrl+C | El contenedor y la carpeta temporal quedan | Ejecute `--detener` |
 
 ## Qué queda para el APK (Android)
@@ -155,3 +157,7 @@ en un teléfono Android (actividad 14):
 - el funcionamiento sin señal con la red real del teléfono.
 
 La recuperación de ERR-31 solo existe en la web: en Android la app no recarga nunca la pantalla por este motivo.
+
+## Expo Go y conservación de datos
+
+La revisión web conserva la base efímera con escucha en 127.0.0.1. Su aislamiento está en `revision/aislar-red.cjs`, junto al ejecutor. Para la demo en Android y el reinicio con datos persistentes, consulte [Expo Go por Wi-Fi](../demo/DEMO_EXPO_GO.md).

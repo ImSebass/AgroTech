@@ -1,0 +1,11 @@
+flowchart LR
+  U["Usuario<br/>Productor, consumidor o administrador."]
+  P["Producto<br/>Pertenece al productor. Stock y precio."]
+  D["Detalle de pedido<br/>Producto, cantidad y precio acordado."]
+  O["Pedido<br/>Comprador, productor y etapa."]
+  M["Mensaje / pago<br/>Contexto asociado al pedido."]
+  U -->|1 / N| P
+  U -->|participa| O
+  O -->|1 / N| D
+  P -->|1 / N| D
+  O -->|asocia| M

@@ -450,7 +450,23 @@ Un usuario sin el rol recibe **403** y el intento queda en la bitácora (`ACCESO
 | `POST /admin/reportes/{id}/resolver` | `{ decision: DESESTIMAR \| OCULTAR \| SUSPENDER, resolucion, malintencionado?, confirmar? }` · 409 `REQUIERE_CONFIRMACION` si hay pedidos en curso |
 | `GET /admin/usuarios?q&rol&estado&verificado`, `GET /admin/usuarios/{id}` | Búsqueda y detalle con historial |
 | `POST /admin/usuarios/{id}/verificar` · `POST /admin/usuarios/{id}/suspender` · `POST /admin/usuarios/{id}/reactivar` | Verificación (CU-18 paso 4), suspensión `{ motivo, confirmar? }` y reactivación |
-| `GET /admin/supresiones` · `GET /admin/bitacora?limite&pagina` | Solicitudes CU-20 y auditoría. La bitácora va de la más reciente a la más antigua, `limite` de 1 a 200 (50 por defecto): `{ registros: [{ id, fecha, accion, … }], pagina, hayMas }` (R-29, AT-05-002) · 400 con `pagina` inválida |
+| `GET /admin/supresiones` · `GET /admin/bitacora?limite&pagina&dia` | Solicitudes CU-20 y auditoría. Orden por fecha e id descendentes, `limite` de 1 a 200 (50 por defecto). Con `dia=AAAA-MM-DD` limita al día en `America/Bogota` e incluye `total` y `diaAnteriorConActividad`. Sin día conserva `{ registros, pagina, hayMas }`. 400 con fecha o página inválida. |
+
+### Asistencia de publicación
+
+Todas las rutas requieren una sesión de productor.
+
+| Ruta | Contrato |
+|---|---|
+| `GET /asistencia` | Estado de generación de esta API, `{ activa }`. |
+| `GET /asistencia/borrador` | Última portada aceptada del productor en un borrador aún sin publicar. |
+| `GET /asistencia/biblioteca` | Lista privada de originales guardados para reutilizar. Acepta `pagina` desde 0. Responde `{ imagenes: [{ id, nombre, origen }], siguiente }`; `siguiente` es el número de página o `null`. |
+| `POST /asistencia/biblioteca` | `{ borrador, solicitud, imagen }` vincula una imagen guardada del productor a una vista previa idempotente para ese borrador. Usa los mismos campos de respuesta que `POST /asistencia/imagen`. La selección requiere aprobación aparte. |
+| `POST /asistencia/imagen` | `{ borrador, solicitud, nombre, categoria?, variante? }`. Dos UUID, nombre y categoría opcional. Responde con una vista previa JPEG privada, origen y el id de selección. |
+| `POST /asistencia/texto` | Los mismos campos sin `variante`. Devuelve `estado` y `fuente` (`ia`, `simulada` o `local`). En `reconocido` entrega `categoria`, `unidad` y `descripcion`. Los demás estados son `ambiguo`, `no_agricola` y `sin_sugerencia`. Cuando se recurre a reglas locales por un fallo técnico, puede incluir `aviso` y `codigoAviso`. |
+| `PUT /asistencia/borrador` | `{ borrador, portada, reutilizar? }` acepta una vista previa. `{ borrador, portada: null, anterior }` retira la selección indicada. |
+
+En `POST /productos`, el multipart admite `portadaIA` dentro de `datos` como alternativa a los dos archivos. El servidor verifica la selección, el productor y el nombre. Los productos asistidos incluyen `origenFoto` (`IA` o `IA_SIMULADA`) en catálogo, ficha y sincronización.
 
 ## Operaciones nuevas de `/sync/push`
 

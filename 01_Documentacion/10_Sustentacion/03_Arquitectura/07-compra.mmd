@@ -1,0 +1,12 @@
+flowchart LR
+  N0["Consumidor<br/>Agrega al carrito y elige entrega."]
+  N1["Confirmación<br/>Con red, envía clave idempotente."]
+  N2["API<br/>Bloquea inventario en transacción."]
+  N3["Pedido guardado<br/>Registra precio y stock pactados."]
+  N4["Aviso y pago<br/>Emite aviso; simulador opcional."]
+  N5["Atención<br/>Productor y consumidor coordinan por chat."]
+  N0 --> N1
+  N1 --> N2
+  N2 --> N3
+  N3 --> N4
+  N4 --> N5

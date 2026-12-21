@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1360 680">
+<rect width="1360" height="680" fill="white"/>
+<defs><marker id="end" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0 0L10 4L0 8Z" fill="#79563a"/></marker></defs>
+<text x="45" y="67" font-size="39" font-family="Arial" fill="#20352e" font-weight="700">Secuencia de sincronización</text>
+<line x1="370" y1="215.0" x2="500" y2="215.0" stroke="#79563a" stroke-width="4" marker-end="url(#end)"/>
+<line x1="800" y1="215.0" x2="930" y2="215.0" stroke="#79563a" stroke-width="4" marker-end="url(#end)"/>
+<line x1="1080.0" y1="290" x2="1080.0" y2="400" stroke="#79563a" stroke-width="4" marker-end="url(#end)"/>
+<line x1="930" y1="475.0" x2="800" y2="475.0" stroke="#79563a" stroke-width="4" marker-end="url(#end)"/>
+<line x1="500" y1="475.0" x2="370" y2="475.0" stroke="#79563a" stroke-width="4" marker-end="url(#end)"/>
+<rect x="70" y="140" width="300" height="150" rx="14" fill="#edf5f0" stroke="#b4ccc0" stroke-width="3"/>
+<text x="87" y="181" font-size="29" font-family="Arial" fill="#20352e" font-weight="700">Sin conexión</text>
+<text x="88" y="216" font-size="25" font-family="Arial" fill="#20352e" font-weight="400">Lee caché y edita</text>
+<text x="88" y="245" font-size="25" font-family="Arial" fill="#20352e" font-weight="400">operaciones</text>
+<text x="88" y="274" font-size="25" font-family="Arial" fill="#20352e" font-weight="400">permitidas.</text>
+<rect x="500" y="140" width="300" height="150" rx="14" fill="#edf5f0" stroke="#b4ccc0" stroke-width="3"/>
+<text x="517" y="181" font-size="29" font-family="Arial" fill="#20352e" font-weight="700">Cola local</text>
+<text x="518" y="216" font-size="25" font-family="Arial" fill="#20352e" font-weight="400">Persiste la acción y</text>
+<text x="518" y="245" font-size="25" font-family="Arial" fill="#20352e" font-weight="400">su identificador.</text>
+<rect x="930" y="140" width="300" height="150" rx="14" fill="#edf5f0" stroke="#b4ccc0" stroke-width="3"/>
+<text x="947" y="181" font-size="29" font-family="Arial" fill="#20352e" font-weight="700">Reconexión</text>
+<text x="948" y="216" font-size="25" font-family="Arial" fill="#20352e" font-weight="400">Recupera red y</text>
+<text x="948" y="245" font-size="25" font-family="Arial" fill="#20352e" font-weight="400">sincroniza.</text>
+<rect x="930" y="400" width="300" height="150" rx="14" fill="#edf5f0" stroke="#b4ccc0" stroke-width="3"/>
+<text x="947" y="441" font-size="29" font-family="Arial" fill="#20352e" font-weight="700">API</text>
+<text x="948" y="476" font-size="25" font-family="Arial" fill="#20352e" font-weight="400">Revisa versión,</text>
+<text x="948" y="505" font-size="25" font-family="Arial" fill="#20352e" font-weight="400">permiso e</text>
+<text x="948" y="534" font-size="25" font-family="Arial" fill="#20352e" font-weight="400">idempotencia.</text>
+<rect x="500" y="400" width="300" height="150" rx="14" fill="#edf5f0" stroke="#b4ccc0" stroke-width="3"/>
+<text x="517" y="441" font-size="29" font-family="Arial" fill="#20352e" font-weight="700">Resultado</text>
+<text x="518" y="476" font-size="25" font-family="Arial" fill="#20352e" font-weight="400">Aplica cambios o</text>
+<text x="518" y="505" font-size="25" font-family="Arial" fill="#20352e" font-weight="400">informa el</text>
+<text x="518" y="534" font-size="25" font-family="Arial" fill="#20352e" font-weight="400">conflicto.</text>
+<rect x="70" y="400" width="300" height="150" rx="14" fill="#edf5f0" stroke="#b4ccc0" stroke-width="3"/>
+<text x="87" y="441" font-size="29" font-family="Arial" fill="#20352e" font-weight="700">Cliente</text>
+<text x="88" y="476" font-size="25" font-family="Arial" fill="#20352e" font-weight="400">Actualiza copia y</text>
+<text x="88" y="505" font-size="25" font-family="Arial" fill="#20352e" font-weight="400">estado visible.</text>
+<text x="45" y="635" font-size="20" font-family="Arial" fill="#545e59" font-weight="400">Pagar, confirmar pedido y realizar inferencia requieren conexión. El catálogo offline puede estar</text>
+<text x="45" y="657" font-size="20" font-family="Arial" fill="#545e59" font-weight="400">desactualizado.</text>
+</svg>

@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1360 680">
+<rect width="1360" height="680" fill="white"/>
+<defs><marker id="end" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0 0L10 4L0 8Z" fill="#79563a"/></marker></defs>
+<text x="45" y="67" font-size="39" font-family="Arial" fill="#20352e" font-weight="700">Contexto de AgroTech</text>
+<line x1="345" y1="182.5" x2="576" y2="295.0" stroke="#79563a" stroke-width="4" marker-end="url(#end)"/>
+<text x="444.3" y="229.75" font-size="20" font-family="Arial" fill="#59534e" font-weight="400">oferta</text>
+<line x1="345" y1="387.5" x2="576" y2="295.0" stroke="#79563a" stroke-width="4" marker-end="url(#end)"/>
+<text x="444.3" y="332.25" font-size="20" font-family="Arial" fill="#59534e" font-weight="400">compra</text>
+<line x1="1030" y1="177.5" x2="876" y2="295.0" stroke="#79563a" stroke-width="4" marker-end="url(#end)"/>
+<text x="936.8" y="227.25" font-size="20" font-family="Arial" fill="#59534e" font-weight="400">modera</text>
+<line x1="876" y1="295.0" x2="1030" y2="452.5" stroke="#79563a" stroke-width="4" marker-end="url(#end)"/>
+<text x="963.0" y="383.75" font-size="20" font-family="Arial" fill="#59534e" font-weight="400">opcional</text>
+<rect x="65" y="115" width="280" height="135" rx="14" fill="#edf5f0" stroke="#b4ccc0" stroke-width="3"/>
+<text x="82" y="156" font-size="29" font-family="Arial" fill="#20352e" font-weight="700">Productor</text>
+<text x="83" y="191" font-size="25" font-family="Arial" fill="#20352e" font-weight="400">Publica y gestiona</text>
+<text x="83" y="220" font-size="25" font-family="Arial" fill="#20352e" font-weight="400">oferta.</text>
+<rect x="65" y="320" width="280" height="135" rx="14" fill="#edf5f0" stroke="#b4ccc0" stroke-width="3"/>
+<text x="82" y="361" font-size="29" font-family="Arial" fill="#20352e" font-weight="700">Consumidor</text>
+<text x="83" y="396" font-size="25" font-family="Arial" fill="#20352e" font-weight="400">Busca, pide y</text>
+<text x="83" y="425" font-size="25" font-family="Arial" fill="#20352e" font-weight="400">conversa.</text>
+<rect x="576" y="220" width="300" height="150" rx="14" fill="#edf5f0" stroke="#b4ccc0" stroke-width="3"/>
+<text x="593" y="261" font-size="29" font-family="Arial" fill="#20352e" font-weight="700">AgroTech</text>
+<text x="594" y="296" font-size="25" font-family="Arial" fill="#20352e" font-weight="400">Catálogo, pedidos,</text>
+<text x="594" y="325" font-size="25" font-family="Arial" fill="#20352e" font-weight="400">permisos y registro.</text>
+<rect x="1030" y="110" width="265" height="135" rx="14" fill="#edf5f0" stroke="#b4ccc0" stroke-width="3"/>
+<text x="1047" y="151" font-size="29" font-family="Arial" fill="#20352e" font-weight="700">Administrador</text>
+<text x="1048" y="186" font-size="25" font-family="Arial" fill="#20352e" font-weight="400">Atiende reportes y</text>
+<text x="1048" y="215" font-size="25" font-family="Arial" fill="#20352e" font-weight="400">actúa.</text>
+<rect x="1030" y="380" width="265" height="145" rx="14" fill="#edf5f0" stroke="#b4ccc0" stroke-width="3"/>
+<text x="1047" y="421" font-size="29" font-family="Arial" fill="#20352e" font-weight="700">Servicios</text>
+<text x="1048" y="456" font-size="25" font-family="Arial" fill="#20352e" font-weight="400">Pago simulado e IA</text>
+<text x="1048" y="485" font-size="25" font-family="Arial" fill="#20352e" font-weight="400">opcional.</text>
+<text x="45" y="635" font-size="20" font-family="Arial" fill="#545e59" font-weight="400">Sistema local. Asociación campesina como interesada del SRS; sus pruebas de campo siguen pendientes.</text>
+</svg>

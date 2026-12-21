@@ -1,0 +1,23 @@
+﻿Archivo,Escenario,Tipo,Fuente,Tamaño px,SHA-256
+login.png,Inicio de sesión,Chromium; fixture local,M11-C2/e2e/resultados/pantallas/normal/consumidor_04_iniciar_sesion.png,412×915,56a9dfb1a7187b803167b14505dba4009ca52bf9c709e038116967566fc445cf
+registro.png,Registro,Chromium; fixture local,M11-C2/e2e/resultados/pantallas/normal/consumidor_03_registro_datos.png,412×915,7aa40a1762a764dbb0122f75f2ca9e829830ce01f2d3715a5d3a61c0fc3290b4
+catalogo.png,Catálogo,Chromium; fixture local,M11-C2/e2e/resultados/pantallas/normal/consumidor_06_catalogo.png,412×915,e7120f3e742337a79cc4054b4eeb5a21491d31352da54bce8b333c115469fe90
+detalle.png,Ficha del producto,Chromium; fixture local,M11-C2/e2e/resultados/pantallas/normal/consumidor_07_producto.png,412×915,64da48a042b902a93d2fd6c07408306ac8f6e1bea3d03589172c3543fa33d521
+carrito.png,Carrito,Chromium; fixture local,M11-C2/e2e/resultados/pantallas/normal/consumidor_10_carrito.png,412×915,84d552422ccd8f027001759a63c0134c7c3889d974218401629c6f0771cf6896
+pedidos.png,Pedidos,Chromium; fixture local,M11-C2/e2e/resultados/pantallas/normal/consumidor_11_pedidos.png,412×915,64d9fa1ac159f62999cffe089443e3dcb977292d34301500f761782a358e240e
+chat.png,Chat del pedido,Chromium; fixture local,M11-C2/e2e/resultados/pantallas/normal/consumidor_13_chat.png,412×915,4a8dc0cb22d8d3988a0dae578854c1f1eb0db7b2aeb5e2d87d525b5f4885fdfd
+productor.png,Mis productos,Chromium; fixture local,M11-C2/e2e/resultados/pantallas/normal/productor_02_productos.png,412×915,93459cce685cac7268b9dc79ad8f1e2ce401a94000389e10d88cf7bc1d56514f
+ventas.png,Ventas,Chromium; fixture local,M11-C2/e2e/resultados/pantallas/normal/productor_09_ventas.png,412×915,053da158dabed9a7e9f88ad5a7469a1d9edaceb3ae8346e040399731640d2c29
+administracion.png,Administración,Chromium; fixture local,M11-C2/e2e/resultados/pantallas/normal/administrador_01_panel.png,412×915,806ef458423aedfc512ff2dd1b374c5ba41228278a52ab4e819b1bc8d028d179
+moderacion.png,Usuarios y moderación,Chromium; fixture local,M11-C2/e2e/resultados/pantallas/normal/administrador_04_usuarios.png,412×915,d323fb27523f249f3ecb27ae2a77d62478edb18e75c0ce75acff7ad8a2e09786
+bitacora.png,Bitácora,Chromium; fixture local,M11-C2/e2e/resultados/pantallas/normal/administrador_07_bitacora.png,412×915,117089921f44f7632dd027c9acd405a294c1cc4235c4e606e1968e80cb9904c7
+producto.png,Producto e IA simulada,Chromium; fixture local. M10 con IA simulada,M11-C2/e2e/resultados/M10/04-paso-1-imagen-ia-simulada.png,390×900,4a3fd4e1a04fa6ee7c39b05094d1e012ab5130774ccf780ee5edc100b7f5be7e
+datos.png,Datos de venta,Chromium; fixture local. M10 con IA simulada,M11-C2/e2e/resultados/M10/05-paso-2-sugerido.png,390×900,3c8017337939da1e5ed982c42be0b10f8cd668c38d0e85d191b6a81492dd3f87
+preview.png,Vista previa,Chromium; fixture local. M10 con IA simulada,M11-C2/e2e/resultados/M10/08-paso-3-vista-previa.png,390×900,710febbc21f929c5d79cc9b40decd3badf1179688e120326b4c1c42f74b99a90
+offline.png,Publicación con desconexión inducida,Chromium; fixture local. M10 con IA simulada,M11-C2/e2e/resultados/M10/09-sin-conexion.png,390×900,87a42ec8c6452187806e581b904f0ea7d3fea4de7ae95ab7a303da04de3816fe
+sugerencias.png,Sugerencias de texto simuladas,Chromium; fixture local. M10 con IA simulada,M11-C2/e2e/resultados/M10/02-paso-1-sugerencias.png,390×900,e4fbd66bff657a2d7938c36326d5f968a61116c60d4f8817c8326c2d15cb07c9
+foto.png,Fotografía de prueba en galería,Chromium; fixture local. M10 con IA simulada,M11-C2/e2e/resultados/M10/11-paso-1-fotografia-propia.png,390×900,e96c0de8cf7b1fe2ac2f21afdfecbda70d8e26963a5424e5ca4e0973dcb1eb49
+filtros.png,Filtro por categoría,Chromium; fixture local,M11-C2/e2e/resultados/banco/capturas/BP-091_01_hoja_de_categorias.png,1082×2202,2b1ae4471821195eee87e3881d8b5614434fe80fd2423815648e0a1cebc8080a
+pagos.png,Pago simulado aprobado,Chromium; fixture local,M11-C2/e2e/resultados/diseno/09_pago_aprobado.png,1082×2202,7847221b6f8afab6e345f4370750ecdb3e0b13eb87c9199682c8526badd7c42f
+github-repositorio.png,Repositorio público o PR de GeronDevOps,"Navegador público, sin sesión",https://github.com/GeronDevOps/AgroTech,1440×940,41bc58c39825785e3ad7c01f15be19d7069381920c373d5e613548ac5ba41790
+github-pr.png,Repositorio público o PR de GeronDevOps,"Navegador público, sin sesión",https://github.com/GeronDevOps/AgroTech,1440×940,f6cce8d0c4da8b28bc3ea56c92a6c89e336644abad6118edaa43df94c25a7d99

@@ -1,0 +1,12 @@
+flowchart LR
+  N0["Productor<br/>Abre formulario y elabora borrador."]
+  N1["Producto<br/>Foto o asistencia opcional."]
+  N2["Datos de venta<br/>Precio, cantidad y municipio."]
+  N3["Vista previa<br/>Verifica datos y confirma."]
+  N4["API<br/>Valida rol, campos y procedencia."]
+  N5["Catálogo<br/>Publicación activa o pendiente local."]
+  N0 --> N1
+  N1 --> N2
+  N2 --> N3
+  N3 --> N4
+  N4 --> N5

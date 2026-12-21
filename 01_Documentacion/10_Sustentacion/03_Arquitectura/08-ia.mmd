@@ -1,0 +1,12 @@
+flowchart LR
+  N0["Nombre<br/>El usuario inicia la consulta."]
+  N1["API<br/>Autoriza productor y valida entrada."]
+  N2["Proveedor<br/>Modo simulado o Workers AI autorizado."]
+  N3["Vista previa<br/>Valida respuesta y procedencia."]
+  N4["Aprobación<br/>Productor acepta o elige foto propia."]
+  N5["Biblioteca<br/>Conserva recurso permitido por cuenta."]
+  N0 --> N1
+  N1 --> N2
+  N2 --> N3
+  N3 --> N4
+  N4 --> N5

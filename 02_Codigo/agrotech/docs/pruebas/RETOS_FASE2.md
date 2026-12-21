@@ -1,6 +1,6 @@
 # Retos presentados · AgroTech v1.1.0 (Fase 2 y pruebas del sistema)
 
-Registro de los retos que surgieron al desarrollar la Fase 2 del SRS y al ejecutar las pruebas, con su causa, la solución aplicada y lo aprendido. Insumo del análisis de errores del plan de métricas.
+Registro de los retos que surgieron al desarrollar la Fase 2 del SRS y al ejecutar las pruebas, con su causa, la solución aplicada y lo aprendido. Insumo del análisis de errores del plan de métricas (Entrega 4, sección 3.5).
 
 | # | Reto | Causa | Solución | Aprendizaje |
 |---|---|---|---|---|

@@ -1,0 +1,12 @@
+flowchart LR
+  N0["Expo Router<br/>Agrupa navegación por rol."]
+  N1["Cliente API<br/>REST, JWT y canal WebSocket."]
+  N2["Rutas y middleware<br/>Valida entradas, identidad y permisos."]
+  N3["Servicios<br/>Pedidos, catálogo, chat y asistencia."]
+  N4["Repositorios<br/>Operan transacciones y consultas."]
+  N5["Persistencia<br/>PostGIS, archivos y copias locales."]
+  N0 --> N1
+  N1 --> N2
+  N2 --> N3
+  N3 --> N4
+  N4 --> N5
