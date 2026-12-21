@@ -12,10 +12,12 @@ export function usePaginado(pedir, { clave = (x) => x.id } = {}) {
   const [cargandoMas, setCargandoMas] = useState(false);
   const pagina = useRef(1);
   const turno = useRef(0);
+  const enCurso = useRef(null);
 
   const recargar = useCallback(async () => {
     const mio = ++turno.current;
     setCargando(true);
+    setCargandoMas(false);
     try {
       const r = await pedir(1);
       if (mio !== turno.current) return r;
@@ -29,8 +31,10 @@ export function usePaginado(pedir, { clave = (x) => x.id } = {}) {
   }, [pedir]);
 
   const cargarMas = useCallback(async () => {
-    if (!hayMas || cargandoMas) return;
+    if (!hayMas || cargando) return;
     const mio = turno.current;
+    if (enCurso.current === mio) return;
+    enCurso.current = mio;
     setCargandoMas(true);
     try {
       const r = await pedir(pagina.current + 1);
@@ -41,10 +45,15 @@ export function usePaginado(pedir, { clave = (x) => x.id } = {}) {
         return [...(previos || []), ...r.items.filter((x) => !vistos.has(clave(x)))];
       });
       setHayMas(!!r.hayMas);
+    } catch (err) {
+      if (mio === turno.current) throw err;
     } finally {
-      setCargandoMas(false);
+      if (mio === turno.current) {
+        enCurso.current = null;
+        setCargandoMas(false);
+      }
     }
-  }, [pedir, hayMas, cargandoMas, clave]);
+  }, [pedir, hayMas, cargando, clave]);
 
   return { items, setItems, hayMas, cargando, cargandoMas, recargar, cargarMas };
 }

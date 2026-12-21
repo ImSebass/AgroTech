@@ -3,6 +3,7 @@
 const { errores } = require('../../utils/http-error');
 const { transaccion } = require('../../db/transaccion');
 const { registrarBitacora } = require('../../utils/bitacora');
+const { origenFoto } = require('../asistencia/imagenes');
 const { esUuid } = require('../productos/productos.validacion');
 const { reportePublico, MOTIVOS } = require('../reportes/reportes.service');
 const { createPedidosRepository } = require('../pedidos/pedidos.repository');
@@ -78,6 +79,7 @@ function createAdminService({ pool, eventos, correo, almacenFotos }) {
         tipo: 'PRODUCTO', id: p.id_producto, nombre: p.nombre, descripcion: p.descripcion, categoria: p.categoria, precio: Number(p.precio),
         unidad: p.unidad_medida, stock: Number(p.stock), municipio: p.municipio, estado: p.estado,
         miniaturaUrl: almacenFotos ? almacenFotos.urlPublica(p.foto_url.replace(/\.jpg$/, '_min.jpg'), baseFotos) : null,
+        ...(origenFoto(p.foto_url) ? { origenFoto: origenFoto(p.foto_url) } : {}),
       } : null;
     }
     if (r.tipo_contenido === 'CALIFICACION') {
@@ -358,17 +360,40 @@ function createAdminService({ pool, eventos, correo, almacenFotos }) {
     async bitacora({ query = {} }) {
       const limite = Math.min(200, Math.max(1, Number.parseInt(query.limite, 10) || 50));
       const pagina = paginaDe(query);
-      const { rows } = await pool.query(
-        `SELECT b.id_bitacora, b.fecha, b.accion, b.entidad, b.id_entidad, b.resultado, u.nombres || ' ' || u.apellidos AS usuario, u.rol
+      const { dia } = query;
+      if (dia !== undefined && (
+        typeof dia !== 'string' || !/^[1-9]\d{3}-\d{2}-\d{2}$/.test(dia)
+        || !Number.isFinite(Date.parse(dia)) || new Date(dia).toISOString().slice(0, 10) !== dia
+      )) throw errores.datosInvalidos('Seleccione un día válido en formato AAAA-MM-DD.');
+      const params = [limite + 1, (pagina - 1) * limite];
+      const ventana = `b.fecha >= ($3::date::timestamp AT TIME ZONE 'America/Bogota')
+                       AND b.fecha < (($3::date + 1)::timestamp AT TIME ZONE 'America/Bogota')`;
+      const eventos = `SELECT b.id_bitacora, b.fecha, b.accion, b.entidad, b.id_entidad, b.resultado, u.nombres || ' ' || u.apellidos AS usuario, u.rol
          FROM bitacora b LEFT JOIN usuario u ON u.id_usuario = b.id_usuario
-         ORDER BY b.fecha DESC, b.id_bitacora DESC LIMIT $1 OFFSET $2`,
-        [limite + 1, (pagina - 1) * limite],
-      );
-      const hayMas = rows.length > limite;
+         ${dia ? `WHERE ${ventana}` : ''}
+         ORDER BY b.fecha DESC, b.id_bitacora DESC LIMIT $1 OFFSET $2`;
+      let filas;
+      let datosDia;
+      if (dia) {
+        const { rows: [resumen] } = await pool.query(
+          `WITH eventos AS (${eventos})
+           SELECT (SELECT count(*)::int FROM bitacora b WHERE ${ventana}) AS total,
+                  (SELECT to_char(b.fecha AT TIME ZONE 'America/Bogota', 'YYYY-MM-DD') FROM bitacora b
+                   WHERE b.fecha < ($3::date::timestamp AT TIME ZONE 'America/Bogota')
+                   ORDER BY b.fecha DESC LIMIT 1) AS anterior,
+                  (SELECT coalesce(jsonb_agg(e ORDER BY e.fecha DESC, e.id_bitacora DESC), '[]') FROM eventos e) AS filas`,
+          [...params, dia],
+        );
+        filas = resumen.filas;
+        datosDia = { dia, total: resumen.total, diaAnteriorConActividad: resumen.anterior };
+      } else {
+        ({ rows: filas } = await pool.query(eventos, params));
+      }
       return {
-        registros: rows.slice(0, limite).map((b) => ({ id: b.id_bitacora, fecha: b.fecha, accion: b.accion, entidad: b.entidad, idEntidad: b.id_entidad, resultado: b.resultado, usuario: b.usuario, rol: b.rol })),
+        registros: filas.slice(0, limite).map((b) => ({ id: b.id_bitacora, fecha: new Date(b.fecha), accion: b.accion, entidad: b.entidad, idEntidad: b.id_entidad, resultado: b.resultado, usuario: b.usuario, rol: b.rol })),
         pagina,
-        hayMas,
+        hayMas: filas.length > limite,
+        ...datosDia,
       };
     },
   };

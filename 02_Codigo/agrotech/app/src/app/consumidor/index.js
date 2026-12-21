@@ -1,12 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, FlatList, Modal, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { ActivityIndicator, FlatList, Pressable, RefreshControl, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { BotonGrande } from '../../componentes/BotonGrande';
 import { CampoTexto } from '../../componentes/CampoTexto';
 import { Aviso } from '../../componentes/Aviso';
 import { AvisoSinSenal } from '../../componentes/AvisoSinSenal';
-import { HojaSeleccion } from '../../componentes/HojaSeleccion';
+import { BarraFiltros, BotonFiltro, PanelFiltros, RadiosFiltro } from '../../componentes/FiltrosCompactos';
 import { TarjetaProducto } from '../../componentes/TarjetaProducto';
 import { EstadoVacio } from '../../componentes/EstadoVacio';
 import { Icono } from '../../componentes/Icono';
@@ -15,7 +14,7 @@ import { catalogoLocal, guardarProductos } from '../../local/cache';
 import { useConexion } from '../../hooks/useConexion';
 import { useEstrecho } from '../../hooks/useEstrecho';
 import { CATEGORIAS, categoria as datosCategoria } from '../../datos/catalogo';
-import { MUNICIPIOS } from '../../datos/municipios';
+import { MUNICIPIOS, sinTildes } from '../../datos/municipios';
 import { useCarrito } from '../../carrito/CarritoContext';
 import { formatoPesos, leerNumero } from '../../utilidades/formato';
 import { ORDENES, RADIOS } from '../../datos/fase2';
@@ -54,7 +53,7 @@ export default function Catalogo() {
   const estrecho = useEstrecho();
   const enLineaRef = useRef(enLinea);
   useEffect(() => { enLineaRef.current = enLinea; }, [enLinea]);
-  const [hoja, setHoja] = useState(null); // 'municipio' | 'categoria' | 'precio' | 'orden' | 'radio'
+  const [hoja, setHoja] = useState(false);
   const [busqueda, setBusqueda] = useState('');
   const [errorBusqueda, setErrorBusqueda] = useState(null);
   const [extra, setExtra] = useState({}); // { sugerencias, ampliarRadio, ubicacion } de la última respuesta
@@ -91,15 +90,20 @@ export default function Catalogo() {
         setDesdeCache(r.local);
         setExtra({ sugerencias: r.sugerencias, ampliarRadio: r.ampliarRadio, ubicacion: r.ubicacion });
       })
-      .catch((err) => { if (vigente) setError(err); })
+      .catch((err) => {
+        if (!vigente) return;
+        setError(err);
+        if (solicitud.pagina === 1) {
+          setProductos([]);
+          setHayMas(false);
+          setTotal(null);
+          setExtra({});
+        }
+      })
       .finally(() => { if (vigente) setRespondida(solicitud.n); });
     return () => { vigente = false; };
   }, [solicitud]);
 
-  const cambiarFiltro = (campo, valor) => {
-    setHoja(null);
-    pedir({ ...filtros, [campo]: valor }, 1);
-  };
   const hayFiltros = ['municipio', 'categoria', 'precioMin', 'precioMax', 'q', 'radioKm'].some((k) => filtros[k] !== null);
 
   /** CU-11 paso 1: mínimo 3 caracteres; los demás filtros se conservan. */
@@ -112,15 +116,15 @@ export default function Catalogo() {
   const limpiarBusqueda = () => { setBusqueda(''); setErrorBusqueda(null); pedir({ ...filtros, q: null }, 1); };
 
   /** CU-12 pasos 1-2: con permiso usa el GPS; si se niega, la API usa el municipio del perfil (A1). */
-  const cambiarOrden = async (orden) => {
-    setHoja(null);
+  const aplicarFiltros = async (nuevos) => {
+    setHoja(false);
     setAvisoUbicacion(null);
-    if (orden === 'cercania') {
+    if (nuevos.orden === 'cercania' && nuevos.orden !== filtros.orden) {
       if (!enLineaRef.current) { setAvisoUbicacion('«Cerca de mí» necesita señal. Mientras tanto se muestran por fecha.'); }
       ubicacionRef.current = enLineaRef.current ? await ubicacionDelTelefono() : null;
       if (enLineaRef.current && !ubicacionRef.current) setAvisoUbicacion('No tenemos permiso para usar su ubicación: ordenamos según el municipio de su perfil.');
     }
-    pedir({ ...filtros, orden, radioKm: orden === 'cercania' ? filtros.radioKm : null }, 1);
+    pedir({ ...nuevos, q: filtros.q }, 1);
   };
   const textoOrden = (ORDENES.find((o) => o.valor === filtros.orden) || ORDENES[0]).texto;
   const textoRadio = (RADIOS.find((r) => r.valor === filtros.radioKm) || RADIOS[0]).texto;
@@ -130,6 +134,15 @@ export default function Catalogo() {
     : 'Precio';
 
   const avisoError = error ? <Aviso mensaje={mensajeDeError(error)} /> : null;
+  const quitar = (cambios) => () => pedir({ ...filtros, ...cambios }, 1);
+  const criterios = [
+    filtros.municipio && { id: 'municipio', texto: filtros.municipio, quitar: quitar({ municipio: null }) },
+    filtros.categoria && { id: 'categoria', texto: datosCategoria(filtros.categoria).nombre, quitar: quitar({ categoria: null }) },
+    textoPrecio !== 'Precio' && { id: 'precio', texto: textoPrecio, quitar: quitar({ precioMin: null, precioMax: null }) },
+    filtros.orden !== 'recientes' && { id: 'orden', texto: textoOrden, quitar: quitar({ orden: 'recientes', radioKm: null }) },
+    filtros.radioKm !== null && { id: 'radio', texto: textoRadio, quitar: quitar({ radioKm: null }) },
+  ].filter(Boolean);
+  const vigentes = cargando && pagina === 1 ? [] : productos;
 
   return (
     <View style={styles.pantalla}>
@@ -156,16 +169,10 @@ export default function Catalogo() {
         </View>
         {errorBusqueda ? <Text style={styles.errorBusqueda} accessibilityLiveRegion="polite">{errorBusqueda}</Text> : null}
       </View>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.barraFiltros} contentContainerStyle={styles.filtros}>
-        <Filtro icono="lugar" texto={filtros.municipio || 'Municipio'} activo={!!filtros.municipio} onPress={() => setHoja('municipio')} />
-        <Filtro icono="producto" texto={filtros.categoria ? datosCategoria(filtros.categoria).nombre : 'Categoría'} activo={!!filtros.categoria} onPress={() => setHoja('categoria')} />
-        <Filtro icono="precio" texto={textoPrecio} activo={filtros.precioMin !== null || filtros.precioMax !== null} onPress={() => setHoja('precio')} />
-        <Filtro texto={textoOrden} etiqueta="Orden" activo={filtros.orden !== 'recientes'} onPress={() => setHoja('orden')} />
-        {filtros.orden === 'cercania' ? <Filtro texto={textoRadio} etiqueta="Radio" activo={filtros.radioKm !== null} onPress={() => setHoja('radio')} /> : null}
-      </ScrollView>
+      <View style={styles.barraFiltros}><BarraFiltros criterios={criterios} onAbrir={() => setHoja(true)} /></View>
 
       <FlatList
-        data={productos}
+        data={vigentes}
         keyExtractor={(p) => p.id}
         // Con poco ancho (letra grande o pantalla pequeña) una columna: el nombre del producto no se corta.
         key={estrecho ? 'una-columna' : 'dos-columnas'}
@@ -185,7 +192,7 @@ export default function Catalogo() {
               </View>
             ) : null}
             {avisoError}
-            {total !== null && productos.length ? (
+            {total !== null && vigentes.length ? (
               <Text style={styles.resumen} accessibilityRole="header">
                 {total} {total === 1 ? 'producto' : 'productos'}{filtros.municipio ? ` en ${filtros.municipio}` : ''}
               </Text>
@@ -227,47 +234,8 @@ export default function Catalogo() {
         <Accion estrecho={estrecho} icono="cuenta" texto="Mi cuenta" visible="Cuenta" onPress={() => router.push('/consumidor/cuenta')} />
       </View>
 
-      <HojaSeleccion
-        visible={hoja === 'municipio'} titulo="Municipio" buscador opciones={OPCIONES_MUNICIPIO}
-        valor={filtros.municipio} onElegir={(v) => cambiarFiltro('municipio', v)} onCerrar={() => setHoja(null)}
-      />
-      <HojaSeleccion
-        visible={hoja === 'categoria'} titulo="Categoría" opciones={OPCIONES_CATEGORIA}
-        valor={filtros.categoria} onElegir={(v) => cambiarFiltro('categoria', v)} onCerrar={() => setHoja(null)}
-      />
-      <HojaSeleccion
-        visible={hoja === 'orden'} titulo="Ordenar por" opciones={OPCIONES_ORDEN}
-        valor={filtros.orden} onElegir={cambiarOrden} onCerrar={() => setHoja(null)}
-      />
-      <HojaSeleccion
-        visible={hoja === 'radio'} titulo="¿Qué tan lejos?" opciones={OPCIONES_RADIO}
-        valor={filtros.radioKm} onElegir={(v) => cambiarFiltro('radioKm', v)} onCerrar={() => setHoja(null)}
-      />
-      <HojaPrecio
-        key={hoja === 'precio' ? 'abierta' : 'cerrada'}
-        visible={hoja === 'precio'} filtros={filtros} onCerrar={() => setHoja(null)}
-        onAplicar={(min, max) => { setHoja(null); pedir({ ...filtros, precioMin: min, precioMax: max }, 1); }}
-      />
+      {hoja ? <FiltrosCatalogo filtros={filtros} onCerrar={() => setHoja(false)} onAplicar={aplicarFiltros} /> : null}
     </View>
-  );
-}
-
-/** Chip de filtro: icono, valor elegido y flecha. Activo = borde verde, fondo brote y marca de verificación (no solo color). */
-function Filtro({ texto: t0, etiqueta, activo, onPress, icono }) {
-  const t = etiqueta ? `${etiqueta}: ${t0}` : t0;
-  const color = activo ? colores.primarioOscuro : colores.texto;
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={etiqueta ? t : `Filtro ${t}`}
-      accessibilityState={{ selected: activo }}
-      onPress={onPress}
-      style={({ pressed }) => [styles.filtro, activo && styles.filtroActivo, pressed && styles.presionado]}
-    >
-      {activo ? <Icono nombre="aprobado" tamano={tamanoIcono.s} color={color} /> : icono ? <Icono nombre={icono} tamano={tamanoIcono.s} color={color} /> : null}
-      <Text style={[styles.filtroTexto, activo && styles.filtroTextoActivo]}>{t}</Text>
-      <Icono nombre="desplegar" tamano={tamanoIcono.s} color={color} />
-    </Pressable>
   );
 }
 
@@ -289,8 +257,10 @@ function Accion({ icono, texto: t, visible, contador, onPress, estrecho }) {
   );
 }
 
-/** Se monta de nuevo cada vez que se abre (key), así arranca con los valores del filtro vigente. */
-function HojaPrecio({ visible, filtros, onAplicar, onCerrar }) {
+function FiltrosCatalogo({ filtros, onAplicar, onCerrar }) {
+  const [borrador, setBorrador] = useState(filtros);
+  const [municipios, setMunicipios] = useState(false);
+  const [busqueda, setBusqueda] = useState('');
   const [min, setMin] = useState(filtros.precioMin !== null ? String(filtros.precioMin) : '');
   const [max, setMax] = useState(filtros.precioMax !== null ? String(filtros.precioMax) : '');
   const [error, setError] = useState(null);
@@ -300,21 +270,30 @@ function HojaPrecio({ visible, filtros, onAplicar, onCerrar }) {
     const b = max ? leerNumero(max) : null;
     if ((a !== null && !Number.isFinite(a)) || (b !== null && !Number.isFinite(b))) return setError('Escriba solo números.');
     if (a !== null && b !== null && a > b) return setError('El precio máximo debe ser mayor que el mínimo.');
-    return onAplicar(a, b);
+    return onAplicar({ ...borrador, precioMin: a, precioMax: b, radioKm: borrador.orden === 'cercania' ? borrador.radioKm : null });
   };
+  const cambiar = (campo) => (valor) => setBorrador((anterior) => ({ ...anterior, [campo]: valor }));
+  const limpiar = () => { setBorrador(SIN_FILTROS); setMin(''); setMax(''); setError(null); };
 
   return (
-    <Modal visible={visible} animationType="slide" onRequestClose={onCerrar}>
-      <SafeAreaView style={styles.modal}>
-        <Text style={styles.modalTitulo} accessibilityRole="header">Precio por unidad de venta</Text>
+    <PanelFiltros onCerrar={onCerrar} onAplicar={aplicar} onLimpiar={limpiar}>
+        <BotonFiltro texto={borrador.municipio || 'Municipio'} etiqueta="Elegir municipio" icono="lugar" onPress={() => setMunicipios(!municipios)} />
+        {municipios ? (
+          <>
+            <CampoTexto etiqueta="Buscar municipio" value={busqueda} onChangeText={setBusqueda} />
+            <RadiosFiltro etiqueta="Municipio" opciones={OPCIONES_MUNICIPIO.filter((o) => !o.valor || sinTildes(o.texto).includes(sinTildes(busqueda)))}
+              valor={borrador.municipio} onCambiar={(v) => { cambiar('municipio')(v); setMunicipios(false); }} />
+          </>
+        ) : null}
+        <RadiosFiltro etiqueta="Categoría" opciones={OPCIONES_CATEGORIA} valor={borrador.categoria} onCambiar={cambiar('categoria')} />
+        <Text style={tipo.cuerpoFuerte} accessibilityRole="header">Precio por unidad de venta</Text>
         {error ? <Aviso mensaje={error} /> : null}
         <CampoTexto etiqueta="Desde ($)" value={min} onChangeText={(t) => setMin(t.replace(/[^\d.]/g, ''))} keyboardType="number-pad" placeholder="Ej.: 1000" />
         <CampoTexto etiqueta="Hasta ($)" value={max} onChangeText={(t) => setMax(t.replace(/[^\d.]/g, ''))} keyboardType="number-pad" placeholder="Ej.: 50000" />
-        <BotonGrande titulo="Aplicar" icono="aprobado" onPress={aplicar} />
-        <BotonGrande titulo="Quitar filtro de precio" variante="secundario" onPress={() => onAplicar(null, null)} />
-        <BotonGrande titulo="Cerrar" variante="secundario" onPress={onCerrar} />
-      </SafeAreaView>
-    </Modal>
+        <RadiosFiltro etiqueta="Ordenar por" opciones={OPCIONES_ORDEN} valor={borrador.orden} onCambiar={cambiar('orden')} />
+        {borrador.orden === 'cercania' ? <RadiosFiltro etiqueta="¿Qué tan lejos?" opciones={OPCIONES_RADIO}
+          valor={borrador.radioKm} onCambiar={cambiar('radioKm')} /> : null}
+    </PanelFiltros>
   );
 }
 
@@ -333,16 +312,8 @@ const styles = StyleSheet.create({
   sugerencias: { alignSelf: 'stretch', marginTop: espacio.s },
   sugerenciasTitulo: { ...tipo.cuerpo, color: colores.textoSecundario, textAlign: 'center', marginBottom: espacio.xs },
   // flexShrink 0: con una lista larga, la vista web aplastaba la barra de filtros (hallado por la suite E2E).
-  barraFiltros: { flexGrow: 0, flexShrink: 0, backgroundColor: colores.fondo, borderBottomWidth: grosor.fino, borderBottomColor: colores.divisor },
-  filtros: { paddingHorizontal: espacio.m, paddingVertical: espacio.s + espacio.xs, gap: espacio.s },
-  filtro: {
-    flexDirection: 'row', alignItems: 'center', gap: espacio.xs, minHeight: toque.minimo, paddingHorizontal: espacio.m,
-    borderRadius: radio.pastilla, borderWidth: grosor.control, borderColor: colores.borde, backgroundColor: colores.fondo,
-  },
-  filtroActivo: { borderColor: colores.primario, backgroundColor: colores.primarioClaro },
+  barraFiltros: { flexShrink: 0, paddingHorizontal: espacio.m, backgroundColor: colores.fondo, borderBottomWidth: grosor.fino, borderBottomColor: colores.divisor },
   presionado: { opacity: movimiento.opacidadPresionado },
-  filtroTexto: { ...tipo.cuerpo },
-  filtroTextoActivo: { ...tipo.cuerpoFuerte, color: colores.primarioOscuro },
   lista: { padding: espacio.s, paddingTop: espacio.m, flexGrow: 1 },
   dato: { flexDirection: 'row', alignItems: 'center', gap: espacio.xs, marginHorizontal: espacio.xs, marginBottom: espacio.xs },
   conteo: { ...tipo.pequeno },
@@ -362,6 +333,4 @@ const styles = StyleSheet.create({
     backgroundColor: colores.maiz, borderRadius: radio.tablilla, paddingHorizontal: espacio.xs, alignItems: 'center',
   },
   contadorTexto: { ...tipo.pequenoFuerte, color: colores.texto },
-  modal: { flex: 1, backgroundColor: colores.fondo, padding: espacio.m },
-  modalTitulo: { ...tipo.grande, marginBottom: espacio.m },
 });

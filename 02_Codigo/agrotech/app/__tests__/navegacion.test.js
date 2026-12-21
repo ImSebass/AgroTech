@@ -61,7 +61,7 @@ describe('Navegación por rol con sesión real (AGRO-3 · AGRO-5)', () => {
     const app = await abrirApp();
     await entrarComo(usuarioAndres);
     await waitFor(() => expect(app.getPathname()).toBe('/consumidor'));
-    expect(await screen.findByLabelText('Filtro Municipio')).toBeTruthy();
+    expect(await screen.findByLabelText('Filtros')).toBeTruthy();
     expect(screen.queryByText('Mis ventas')).toBeNull();
   });
 

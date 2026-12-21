@@ -44,11 +44,18 @@ async function hasta(condicion, ms = 3000) {
 }
 
 async function llenarPublicacion() {
+  await pulsar('Subir foto propia');
   await fireEvent.press(await screen.findByRole('button', { name: 'Tomar foto' }));
   await waitFor(() => expect(screen.getByLabelText('Foto del producto')).toBeTruthy());
-  await fireEvent.press(screen.getByRole('radio', { name: 'Papa' }));
+  await fireEvent.changeText(screen.getByLabelText('Nombre del producto'), 'Papa');
+  await pulsar('Continuar');
+  await pulsar('Categoría');
+  await fireEvent.press(screen.getByRole('radio', { name: 'Tubérculos' }));
+  await pulsar('Unidad de venta');
+  await fireEvent.press(screen.getByRole('radio', { name: 'Bulto' }));
   await fireEvent.changeText(screen.getByLabelText('Cantidad disponible'), '20');
   await fireEvent.changeText(screen.getByLabelText('Precio por bulto'), '85000');
+  await pulsar('Ver vista previa');
 }
 
 describe('CU-02 + CU-17 · Publicar sin señal (CA-04)', () => {
@@ -68,7 +75,7 @@ describe('CU-02 + CU-17 · Publicar sin señal (CA-04)', () => {
     global.__archivosBorrados.length = 0;
     await modoAvion();
     await llenarPublicacion();
-    await pulsar('Publicar');
+    await pulsar('Publicar producto');
 
     await waitFor(() => expect(app.getPathname()).toBe('/productor/productos'));
     expect(await screen.findByTestId('aviso-en-cola')).toHaveTextContent(/"Papa" quedó guardado en el teléfono/);
@@ -101,7 +108,7 @@ describe('CU-02 + CU-17 · Publicar sin señal (CA-04)', () => {
     global.__archivosBorrados.length = 0; // ver la prueba anterior (O-2)
     await modoAvion();
     await llenarPublicacion();
-    await pulsar('Publicar');
+    await pulsar('Publicar producto');
     await waitFor(() => expect(app.getPathname()).toBe('/productor/productos'));
 
     await volverLaSenal();
@@ -220,9 +227,11 @@ describe('CU-03 / CU-04 / CU-15 + CU-17 · Consultar sin señal', () => {
     await hasta(async () => (await catalogoLocal({})).total === 3);
 
     await modoAvion();
-    await pulsar('Filtro Municipio');
-    await fireEvent.changeText(screen.getByLabelText('Buscar en Municipio'), 'oca');
-    await pulsar('Ocaña');
+    await pulsar('Filtros');
+    await pulsar('Elegir municipio');
+    await fireEvent.changeText(screen.getByLabelText('Buscar municipio'), 'oca');
+    await fireEvent.press(await screen.findByRole('radio', { name: 'Ocaña' }));
+    await pulsar('Aplicar filtros');
     expect(await screen.findByText('Cebolla junca')).toBeTruthy();
     expect(screen.getByText('Yuca')).toBeTruthy();
     expect(screen.queryByText('Papa pastusa')).toBeNull();
@@ -280,6 +289,7 @@ describe('CU-03 / CU-04 / CU-15 + CU-17 · Consultar sin señal', () => {
     await hasta(async () => (await pedidosLocal()).length === 1);
 
     await modoAvion();
+    await pulsar('Estado de los pedidos: Activos');
     await fireEvent.press(screen.getByRole('radio', { name: 'Todos' }));
     expect(await screen.findByTestId('aviso-sin-senal')).toBeTruthy();
     await pulsar(/Pedido de Rosa P\., Aceptado/);

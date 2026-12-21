@@ -1,7 +1,8 @@
 import { useCallback, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
-import { Opciones } from '../../componentes/Opciones';
+import { SelectorFiltro } from '../../componentes/FiltrosCompactos';
+import { BotonGrande } from '../../componentes/BotonGrande';
 import { Aviso } from '../../componentes/Aviso';
 import { EstadoVacio } from '../../componentes/EstadoVacio';
 import { EtiquetaEstado } from '../../componentes/EtiquetaEstado';
@@ -34,10 +35,13 @@ export default function UsuariosAdmin() {
   const [error, setError] = useState(null);
 
   useFocusEffect(useCallback(() => {
+    let vigente = true;
     api.admin.usuarios({ ...FILTRO[vista], q: buscado || undefined })
-      .then((r) => { setLista(r.usuarios); setError(null); })
-      .catch((err) => setError(mensajeDeError(err)));
+      .then((r) => { if (vigente) { setLista(r.usuarios); setError(null); } })
+      .catch((err) => { if (vigente) setError(mensajeDeError(err)); });
+    return () => { vigente = false; };
   }, [vista, buscado]));
+  const buscar = () => { if (q.trim() !== buscado) { setLista(null); setBuscado(q.trim()); } };
 
   return (
     <FlatList
@@ -50,13 +54,14 @@ export default function UsuariosAdmin() {
           {error ? <Aviso mensaje={error} /> : null}
           <View style={styles.buscador}>
             <Icono nombre="buscarUsuario" tamano={tamanoIcono.m} color={colores.textoSecundario} />
-            <TextInput value={q} onChangeText={setQ} onSubmitEditing={() => setBuscado(q.trim())} placeholder="Nombre, correo o celular"
+            <TextInput value={q} onChangeText={setQ} onSubmitEditing={buscar} placeholder="Nombre, correo o celular"
               accessibilityLabel="Buscar usuarios" returnKeyType="search" style={styles.entrada} placeholderTextColor={colores.textoSecundario} />
-            <Pressable accessibilityRole="button" accessibilityLabel="Buscar" onPress={() => setBuscado(q.trim())} style={styles.boton}>
+            <Pressable accessibilityRole="button" accessibilityLabel="Buscar" onPress={buscar} style={styles.boton}>
               <Icono nombre="buscar" tamano={tamanoIcono.m} color={colores.textoSobrePrimario} />
             </Pressable>
           </View>
-          <Opciones etiqueta="Mostrar" opciones={VISTAS} valor={vista} onCambiar={setVista} />
+          <SelectorFiltro etiqueta="Estado de los usuarios" opciones={VISTAS} valor={vista}
+            onCambiar={(v) => { if (v !== vista) { setLista(null); setVista(v); } }} />
         </>
       )}
       renderItem={({ item }) => {
@@ -89,7 +94,12 @@ export default function UsuariosAdmin() {
           </Pressable>
         );
       }}
-      ListEmptyComponent={lista ? <EstadoVacio icono="usuarios" titulo="No hay usuarios en esta vista." /> : null}
+      ListEmptyComponent={lista && !error ? (
+        <EstadoVacio icono="usuarios" titulo={buscado || vista !== 'todos' ? 'No hay usuarios con esos criterios.' : 'Todavía no hay usuarios.'}>
+          {buscado || vista !== 'todos' ? <BotonGrande titulo="Quitar filtros" variante="secundario"
+            onPress={() => { setLista(null); setVista('todos'); setQ(''); setBuscado(''); }} /> : null}
+        </EstadoVacio>
+      ) : null}
     />
   );
 }

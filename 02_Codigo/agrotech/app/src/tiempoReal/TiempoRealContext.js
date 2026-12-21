@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { API_URL, api, tokenVigente } from '../api/cliente';
 import { useSesion } from '../sesion/SesionContext';
 import { useConexion } from '../hooks/useConexion';
+import { avisoLocal } from '../notificaciones/push';
 
 /**
  * Canal de tiempo real (servidor WebSocket de la API): chat y eventos de pedido mientras la app está abierta.
@@ -53,7 +54,10 @@ export function TiempoRealProvider({ children }) {
         if (['pedido_nuevo', 'pedido_actualizado', 'calificacion'].includes(datos.tipo)) setVersionPedidos((v) => v + 1);
         if (datos.tipo === 'pedido_nuevo') setUltimoPedidoNuevo({ idPedido: datos.idPedido, recibido: Date.now() });
         // CU-16 A1: aviso nuevo en la bandeja interna (contador de "Avisos").
-        if (datos.tipo === 'notificacion') setVersionNotificaciones((v) => v + 1);
+        if (datos.tipo === 'notificacion') {
+          setVersionNotificaciones((v) => v + 1);
+          avisoLocal(datos.notificacion); // AT-15-002: solo en Expo Go (sin FCM); en el APK no hace nada
+        }
         oyentes.current.forEach((fn) => fn(datos));
       };
       ws.onclose = (e) => {

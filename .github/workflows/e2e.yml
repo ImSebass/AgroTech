@@ -54,6 +54,7 @@ jobs:
       CI: true
       E2E_DATABASE_URL: postgres://postgres:postgres@localhost:5432/agrotech_e2e
       E2E_API_URL: ${{ inputs.api_url }}
+      E2E_IA_SIMULADA: ${{ inputs.api_url && '0' || '1' }}
       E2E_WOMPI_SECRETO_EVENTOS: ${{ inputs.api_url && secrets.E2E_WOMPI_SECRETO_EVENTOS || '' }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0

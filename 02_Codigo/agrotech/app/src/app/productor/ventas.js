@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Aviso } from '../../componentes/Aviso';
 import { AvisoSinSenal } from '../../componentes/AvisoSinSenal';
-import { Opciones } from '../../componentes/Opciones';
+import { SelectorFiltro } from '../../componentes/FiltrosCompactos';
 import { api } from '../../api/cliente';
 import { guardarMeta, leerMeta } from '../../local/baseLocal';
 import { unidad as datosUnidad } from '../../datos/catalogo';
@@ -70,7 +70,7 @@ export default function Ventas() {
 
   return (
     <ScrollView style={marco.pantallaSuperficie} contentContainerStyle={marco.contenido} refreshControl={<RefreshControl refreshing={cargando && !!datos} onRefresh={() => cargar(periodo)} colors={[colores.primario]} />}>
-      <Opciones etiqueta="Periodo" opciones={PERIODOS} valor={periodo} onCambiar={setPeriodo} />
+      <SelectorFiltro etiqueta="Periodo" opciones={PERIODOS} valor={periodo} onCambiar={setPeriodo} />
       {desdeCache && datos ? <AvisoSinSenal detalle={`Cifras con corte ${textoSincronizacion(datos.generadoEn)}.`} /> : null}
       {error ? <Aviso tipo="sinSenal" mensaje={error} /> : null}
       {datos && datos.correccion ? <Aviso tipo="info" mensaje={datos.correccion} /> : null}

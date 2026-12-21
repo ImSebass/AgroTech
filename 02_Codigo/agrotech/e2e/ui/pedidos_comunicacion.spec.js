@@ -56,6 +56,7 @@ test('CP-10 (UI): calificar un pedido entregado; la segunda calificación no se 
   await entregar(api, rosa.token, pedido);
   await entrar(page, andres.correo);
   await page.getByRole('button', { name: 'Mis pedidos' }).click();
+  await page.getByRole('button', { name: 'Estado de los pedidos: Activos' }).click();
   await page.getByRole('radio', { name: 'Todos' }).click();
   await page.getByRole('button', { name: /^Pedido de Rosa.*Entregado/ }).click();
 
@@ -72,6 +73,7 @@ test('CP-10 (UI): calificar un pedido entregado; la segunda calificación no se 
   expect((await json(otra)).error.codigo).toBe('YA_CALIFICADO');
   await page.reload(); // la app reabre en el inicio del rol: se vuelve al pedido
   await page.getByRole('button', { name: 'Mis pedidos' }).click();
+  await page.getByRole('button', { name: 'Estado de los pedidos: Activos' }).click();
   await page.getByRole('radio', { name: 'Todos' }).click();
   await page.getByRole('button', { name: /^Pedido de Rosa.*Entregado/ }).click();
   await expect(page.getByTestId('calificacion-hecha')).toBeVisible({ timeout: 15_000 });
@@ -113,6 +115,7 @@ test('CP-14 (UI): «Mis pedidos» muestra los activos con su estado vigente y se
   // El productor despacha: la tarjeta cambia sin recargar (tiempo real).
   await cambiarEstado(api, rosa.token, aceptado, 'EN_CAMINO');
   await expect(page.getByRole('button', { name: /^Pedido de Rosa.*En camino, total \$ 170\.000/ })).toBeVisible({ timeout: 10_000 });
+  await page.getByRole('button', { name: 'Estado de los pedidos: Activos' }).click();
   await page.getByRole('radio', { name: 'Todos' }).click();
   await expect(page.getByRole('button', { name: /^Pedido de / })).toHaveCount(3);
   expect(pendiente.estado).toBe('PENDIENTE');

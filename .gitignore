@@ -19,16 +19,19 @@ google-services.json
 *.aab
 dist/
 web-build/
+.expo/
 coverage/
 
 # Registros y temporales
 *.log
 npm-debug.log*
 *.tmp
+~$*.docx
 
 # Sistema operativo y editores
 .DS_Store
 Thumbs.db
+desktop.ini
 .vscode/
 .idea/
 
@@ -36,3 +39,8 @@ Thumbs.db
 .claude/
 .agents/
 .gemini/
+
+# Referencias y almacenamiento local de AgroTech
+/Referencias/
+/02_Codigo/agrotech/api/uploads-asistencia/
+/02_Codigo/agrotech/revision/.datos-demo/

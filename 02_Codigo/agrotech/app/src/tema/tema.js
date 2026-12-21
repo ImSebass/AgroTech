@@ -48,6 +48,7 @@ export const colores = {
   deshabilitado: '#E4E2DD',
   deshabilitadoTexto: '#6B5A4B',
   sombra: paleta.tintaCafe,
+  fondoModal: 'rgba(0,0,0,0.45)',
   // Calificaciones: estrella llena en ámbar tostado (3:1 sobre fondo como gráfico) y vacía con el borde
   estrella: '#8A5A00',
   estrellaVacia: '#8A7A6A',

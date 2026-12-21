@@ -108,6 +108,28 @@ describe('CU-18 · Administrar y moderar (RF-18 · AGRO-29)', () => {
     expect((await e.get(admin.token, '/admin/reportes?pagina=99999999999999')).status).toBe(400);
   });
 
+  test('M03 · consulta en Bogotá antes de paginar, con bordes de año y total real', async () => {
+    await pool.query('DELETE FROM bitacora');
+    await pool.query(`INSERT INTO bitacora (accion, entidad, resultado, fecha) VALUES
+      ('ANTERIOR', 'SISTEMA', 'EXITO', '2025-01-01 04:59:59.999+00'),
+      ('INICIO', 'SISTEMA', 'EXITO', '2025-01-01 05:00:00+00'),
+      ('FINAL', 'SISTEMA', 'EXITO', '2025-01-02 04:59:59.999+00'),
+      ('SIGUIENTE', 'SISTEMA', 'EXITO', '2025-01-02 05:00:00+00')`);
+    const ruta = '/admin/bitacora?dia=2025-01-01&limite=1';
+    const primera = await e.get(admin.token, ruta);
+    expect(primera.status).toBe(200);
+    expect(primera.body).toMatchObject({
+      total: 2, diaAnteriorConActividad: '2024-12-31', hayMas: true, registros: [{ accion: 'FINAL' }],
+    });
+    const segunda = await e.get(admin.token, `${ruta}&pagina=2`);
+    expect(segunda.body).toMatchObject({ total: 2, hayMas: false, registros: [{ accion: 'INICIO' }] });
+    expect((await e.get(admin.token, `${ruta}&pagina=3`)).body).toMatchObject({ total: 2, registros: [] });
+    expect((await e.get(admin.token, '/admin/bitacora?dia=2025-02-01')).body)
+      .toMatchObject({ total: 0, diaAnteriorConActividad: '2025-01-02', registros: [] });
+    expect((await e.get(admin.token, '/admin/bitacora?dia=2025-02-29')).status).toBe(400);
+    expect((await e.get(rosa.token, ruta)).status).toBe(403);
+  });
+
   test('R-29 (AT-05-002): la cola de reportes se pagina de a 30, del más antiguo al más reciente, sin dejar ninguno fuera', async () => {
     // Antes: LIMIT 100 sin páginas; con más de 100 abiertos, los más recientes no aparecían nunca en el panel.
     await pool.query(

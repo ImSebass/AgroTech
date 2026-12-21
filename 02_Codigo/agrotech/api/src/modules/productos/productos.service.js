@@ -6,6 +6,7 @@ const {
   validarPublicacion, validarFotos, validarEdicion, validarFiltros, validarCambioEstadoProducto, esUuid, ACCIONES_ESTADO,
 } = require('./productos.validacion');
 const { registrarBitacora } = require('../../utils/bitacora');
+const { origenFoto } = require('../asistencia/imagenes');
 
 const claveMiniatura = (clave) => clave.replace(/\.jpg$/, '_min.jpg');
 
@@ -27,6 +28,7 @@ function productoPublico(f, almacen, baseFotos) {
     version: f.version,
     fotoUrl: almacen.urlPublica(f.foto_url, baseFotos),
     miniaturaUrl: almacen.urlPublica(claveMiniatura(f.foto_url), baseFotos),
+    ...(origenFoto(f.foto_url) ? { origenFoto: origenFoto(f.foto_url) } : {}),
     fechaPublicacion: f.fecha_publicacion,
     actualizadoEn: f.actualizado_en,
     ...(f.distancia_m !== undefined && f.distancia_m !== null ? { distanciaKm: Math.round(Number(f.distancia_m) / 100) / 10 } : {}),
@@ -45,7 +47,7 @@ function productoPublico(f, almacen, baseFotos) {
 /**
  * Capa de negocio de CU-02 (publicar), CU-10/RF-10a (editar precio y cantidad) y CU-03 (catálogo).
  */
-function createProductosService({ productosRepository, almacenFotos, limitesFotos }) {
+function createProductosService({ productosRepository, almacenFotos, limitesFotos, asistencia }) {
   const publico = (fila, base) => productoPublico(fila, almacenFotos, base);
 
   return {
@@ -55,30 +57,38 @@ function createProductosService({ productosRepository, almacenFotos, limitesFoto
      */
     async publicar({ usuario, datos, archivos, baseFotos }) {
       const d = validarPublicacion(datos);
-      validarFotos(archivos, limitesFotos);
+      const asistida = datos.portadaIA !== undefined;
+      if (!asistida) validarFotos(archivos, limitesFotos);
+      if (asistida && (archivos.foto || archivos.miniatura || !asistencia)) throw errores.datosInvalidos('Seleccione una sola portada.');
       const id = d.id || crypto.randomUUID();
 
       const existente = await productosRepository.buscarPorId(id);
       if (existente) return reintento(existente);
 
-      const fotoClave = `productos/${usuario.id}/${id}.jpg`;
+      const portada = asistida ? await asistencia.paraPublicar(usuario, d, datos.portadaIA) : { archivos, directorio: 'productos' };
+      validarFotos(portada.archivos, limitesFotos);
+      const fotoClave = asistida ? `${portada.directorio}/${usuario.id}/${id}/${crypto.randomUUID()}.jpg` : `productos/${usuario.id}/${id}.jpg`;
       const limpiarFotos = () => Promise.allSettled([almacenFotos.eliminar(fotoClave), almacenFotos.eliminar(claveMiniatura(fotoClave))]);
       try {
-        await almacenFotos.guardar(fotoClave, archivos.foto.buffer, 'image/jpeg');
-        await almacenFotos.guardar(claveMiniatura(fotoClave), archivos.miniatura.buffer, 'image/jpeg');
+        await almacenFotos.guardar(fotoClave, portada.archivos.foto.buffer, 'image/jpeg');
+        await almacenFotos.guardar(claveMiniatura(fotoClave), portada.archivos.miniatura.buffer, 'image/jpeg');
       } catch {
         // S3 (o el disco) no respondió: no quedan fotos huérfanas y la app reintenta desde su cola (5xx = reintentar).
         // Si un reintento simultáneo ya creó la publicación, sus fotos (misma clave) se conservan.
-        if (!(await productosRepository.buscarPorId(id))) await limpiarFotos();
+        if (asistida || !(await productosRepository.buscarPorId(id))) await limpiarFotos();
         throw errores.noDisponible('No se pudo guardar la foto. Intente de nuevo en unos minutos.');
       }
       try {
         const creado = await productosRepository.insertar({ ...d, id, idProductor: usuario.id, fotoClave });
         const fila = await productosRepository.buscarPorId(id);
-        if (!creado) return reintento(fila); // carrera entre dos reintentos simultáneos
+        if (!creado) {
+          if (asistida) await limpiarFotos();
+          return reintento(fila);
+        }
         return { creado: true, producto: publico(fila, baseFotos) };
       } catch (err) {
-        await limpiarFotos();
+        const vigente = await productosRepository.buscarPorId(id).catch(() => null);
+        if (!vigente || vigente.foto_url !== fotoClave) await limpiarFotos();
         throw err;
       }
 

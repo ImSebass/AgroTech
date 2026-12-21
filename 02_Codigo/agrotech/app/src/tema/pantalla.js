@@ -19,3 +19,6 @@ export const marco = StyleSheet.create({
  * para que con letra grande no se salga por el lado (AT-08-001, texto al 200 %).
  */
 export const partible = Platform.OS === 'web' ? { wordBreak: 'break-word', overflowWrap: 'anywhere' } : {};
+
+// Las pantallas conservan una sola zona de ajuste; en web el navegador gestiona el teclado.
+export const comportamientoTeclado = Platform.select({ android: 'padding', ios: 'padding' });

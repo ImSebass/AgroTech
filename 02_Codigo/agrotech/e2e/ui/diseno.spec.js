@@ -50,9 +50,11 @@ test('Diseño: recorrido de compra y pago con capturas y revisión de accesibili
   // Catálogo filtrado por el municipio de la productora: lo recién publicado va primero.
   await entrar(page, andres.correo);
   await expect(page.getByRole('button', { name: /^Mi carrito/ })).toBeVisible({ timeout: 15_000 });
-  await page.getByRole('button', { name: 'Filtro Municipio' }).click();
-  await page.getByLabel('Buscar en Municipio').fill('silos');
-  await page.getByRole('button', { name: 'Silos', exact: true }).click();
+  await page.getByRole('button', { name: 'Filtros', exact: true }).click();
+  await page.getByRole('button', { name: 'Elegir municipio' }).click();
+  await page.getByLabel('Buscar municipio').fill('silos');
+  await page.getByRole('radio', { name: 'Silos', exact: true }).click();
+  await page.getByRole('button', { name: 'Aplicar filtros' }).click();
   const tarjeta = page.getByRole('button', { name: /^Papa pastusa, .* Silos/ }).first();
   await expect(tarjeta).toBeVisible({ timeout: 15_000 });
   await capturar('01_catalogo');
@@ -189,9 +191,11 @@ test.describe('Diseño: texto al 200 %', () => {
 
     await entrar(page, maria.correo);
     await expect(page.getByRole('button', { name: /^Mi carrito/ })).toBeVisible({ timeout: 15_000 });
-    await page.getByRole('button', { name: 'Filtro Municipio' }).click();
-    await page.getByLabel('Buscar en Municipio').fill('chinácota');
-    await page.getByRole('button', { name: 'Chinácota', exact: true }).click();
+    await page.getByRole('button', { name: 'Filtros', exact: true }).click();
+    await page.getByRole('button', { name: 'Elegir municipio' }).click();
+    await page.getByLabel('Buscar municipio').fill('chinácota');
+    await page.getByRole('radio', { name: 'Chinácota', exact: true }).click();
+    await page.getByRole('button', { name: 'Aplicar filtros' }).click();
     const tarjeta = page.getByRole('button', { name: /^Cebolla junca recién cortada de la vereda, .* Chinácota/ }).first();
     await expect(tarjeta).toBeVisible({ timeout: 15_000 });
     await capturar('10_catalogo_200');

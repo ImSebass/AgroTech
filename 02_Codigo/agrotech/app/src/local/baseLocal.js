@@ -3,6 +3,9 @@ import * as SQLite from 'expo-sqlite';
 import * as SecureStore from 'expo-secure-store';
 import * as Crypto from 'expo-crypto';
 import { borrarCarpetaCola, borrarFotosHuerfanas } from './archivosCola';
+import { esExpoGo } from '../entorno/modo';
+import { borrarPortadaBorrador } from './portadaBorrador';
+import { borrarBorradorPublicacion } from './borradorPublicacion';
 
 /**
  * Base local SQLite del teléfono (RF-17 / CU-17).
@@ -21,6 +24,11 @@ import { borrarCarpetaCola, borrarFotosHuerfanas } from './archivosCola';
  * no se crea ni se escribe. Una base anterior sin cifrar (o con una clave perdida, p. ej. tras restaurar una copia) no se
  * puede leer con la clave: se descarta y se crea vacía; solo contiene copias de caché y la cola de la sesión.
  * La vista web (solo desarrollo) no cifra.
+ *
+ * AT-15-002 · Expo Go (demostración): no incluye SQLCipher. La base se abre EN MEMORIA: nada del usuario se escribe sin
+ * cifrar en el teléfono; la cola sin conexión, el carrito y las copias funcionan mientras la app está abierta y se pierden
+ * al cerrarla. Una sola conexión: las transacciones usan withTransactionAsync (una conexión exclusiva sería otra base
+ * vacía). La compilación nativa sigue exigiendo SQLCipher con fallo cerrado.
  */
 const NOMBRE = 'agrotech-local.db';
 const CLAVE_BASE = 'agrotech.clave_base';
@@ -90,6 +98,7 @@ const MIGRACIONES = [
 
 let apertura = null;
 let colaTransacciones = Promise.resolve();
+let unaSolaConexion = false; // web y Expo Go (memoria)
 
 /**
  * Transacción serializada. En el teléfono, withExclusiveTransactionAsync aísla la transacción en su propia conexión;
@@ -99,7 +108,7 @@ let colaTransacciones = Promise.resolve();
 function transaccionSerializada(db, fn) {
   const ejecutar = async () => {
     let resultado;
-    if (Platform.OS === 'web') await db.withTransactionAsync(async () => { resultado = await fn(db); });
+    if (Platform.OS === 'web' || unaSolaConexion) await db.withTransactionAsync(async () => { resultado = await fn(db); });
     else await db.withExclusiveTransactionAsync(async (tx) => { resultado = await fn(tx); });
     return resultado;
   };
@@ -119,9 +128,6 @@ async function claveBase() {
   return nueva;
 }
 
-// Solo para desarrollo en Expo Go (no incluye SQLCipher): nunca tiene efecto en una compilación de producción.
-const permitirSinCifrado = () => typeof __DEV__ !== 'undefined' && __DEV__ && process.env.EXPO_PUBLIC_BASE_SIN_CIFRAR_DEV === '1';
-
 async function abrirCifrada(clave) {
   const db = await SQLite.openDatabaseAsync(NOMBRE);
   try {
@@ -129,7 +135,6 @@ async function abrirCifrada(clave) {
     await db.execAsync(`PRAGMA key = "x'${clave}'";`);
     const cifrado = await db.getFirstAsync('PRAGMA cipher_version');
     if (!cifrado || !cifrado.cipher_version) {
-      if (permitirSinCifrado()) return db;
       throw new ErrorBaseLocal('BASE_SIN_CIFRADO', 'Esta compilación de la app no puede cifrar los datos del teléfono. Instale la versión oficial de AgroTech.');
     }
     await db.getFirstAsync('SELECT count(*) AS n FROM sqlite_master'); // falla si la base no se abre con esta clave
@@ -189,7 +194,12 @@ async function abrirWeb({
 export const _abrirWebParaPruebas = abrirWeb;
 
 async function abrirConexion() {
+  unaSolaConexion = false;
   if (Platform.OS === 'web') return abrirWeb();
+  if (esExpoGo()) {
+    unaSolaConexion = true;
+    return SQLite.openDatabaseAsync(':memory:'); // AT-15-002: sin archivo, sin clave y sin datos tras cerrar la app
+  }
   const clave = await claveBase();
   try {
     return await abrirCifrada(clave);
@@ -256,6 +266,8 @@ export async function borrarDatosLocales() {
                         DELETE FROM carrito_local; DELETE FROM meta_sync WHERE clave <> 'version_esquema';`);
   });
   await borrarCarpetaCola(); // O-2: las copias de las fotos de publicaciones no enviadas
+  await borrarPortadaBorrador().catch(() => {});
+  await borrarBorradorPublicacion().catch(() => {});
 }
 
 /**
@@ -282,4 +294,5 @@ export async function limpiarFotosHuerfanas() {
 export function reiniciarBaseLocalParaPruebas() {
   apertura = null;
   colaTransacciones = Promise.resolve();
+  unaSolaConexion = false;
 }

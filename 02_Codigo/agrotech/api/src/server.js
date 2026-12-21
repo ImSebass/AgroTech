@@ -8,7 +8,24 @@ const { migrate, pendientes } = require('./db/migrate');
 const { createApp } = require('./app');
 const { createServidorTiempoReal } = require('./tiempo-real/servidorWs');
 
-const app = createApp({ pool });
+const iaDemo = config.env === 'development' && process.env.AGROTECH_REVISION_LOCAL === '1'
+  && process.env.AGROTECH_REVISION_IA_REAL === '1' && process.env.AGROTECH_AI_ENABLED === 'true'
+  && process.env.AGROTECH_AI_MODE === 'cloudflare';
+let opcionesIA;
+if (iaDemo) {
+  const { credencialesDemo } = require('./config/ia-demo');
+  const { configuracionIA } = require('./modules/asistencia/proveedores');
+  const { solicitarWorkersAI } = require('../../revision/proteccion.cjs');
+  const credenciales = credencialesDemo();
+  if (!credenciales.CLOUDFLARE_API_TOKEN) {
+    console.warn('[ia] Configure api/.env.ia.local. Continúan disponibles las opciones de publicación manual.');
+  }
+  opcionesIA = {
+    configIA: configuracionIA({ ...process.env, ...credenciales }, { revisionAutorizada: true }),
+    transporteIA: solicitarWorkersAI,
+  };
+}
+const app = createApp({ pool, ...opcionesIA });
 // Servidor HTTP propio: el servidor WebSocket (chat y eventos de pedido) se monta sobre él, en /ws.
 const server = http.createServer(app);
 // O-5: las conexiones inactivas duran más en la API que en el proxy, para que sea el proxy quien las cierre.
@@ -52,6 +69,9 @@ async function prepararBaseDeDatos() {
 
 server.listen(config.port, config.host, () => {
   console.log(`[api] AgroTech escuchando en http://${config.host || 'localhost'}:${config.port}/api/v1 (${config.env})`);
+  if (process.send && process.env.AGROTECH_REVISION_LOCAL === '1') {
+    process.send({ tipo: 'estado-ia', ...app.locals.servicios.estadoIA });
+  }
   if (!config.host) for (const ip of direccionesLan()) console.log(`[api] desde el teléfono (misma red Wi-Fi): http://${ip}:${config.port}`);
   prepararBaseDeDatos();
 });

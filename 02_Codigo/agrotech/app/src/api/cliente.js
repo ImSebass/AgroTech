@@ -1,3 +1,4 @@
+import { File } from 'expo-file-system';
 import { Platform } from 'react-native';
 import { resolverUrlApi } from './servidor';
 
@@ -87,16 +88,25 @@ function consulta(params = {}) {
   return partes.length ? `?${partes.join('&')}` : '';
 }
 
-/**
- * Parte de archivo para FormData. En Android/iOS basta { uri, name, type };
- * en la vista web hay que convertir la URI a Blob.
- */
-async function archivo(uri, nombre) {
-  if (Platform.OS === 'web') {
-    const blob = await (await fetch(uri)).blob();
-    return [blob, nombre];
+/** Prepara el archivo antes de solicitar la API. Un fallo local no activa la cola por falta de red. */
+async function archivo(uri, nombre, campo) {
+  try {
+    if (!uri) throw new Error('URI ausente');
+    if (Platform.OS === 'web') {
+      const respuesta = await fetch(uri);
+      if (!respuesta.ok) throw new Error('No se pudo leer la foto');
+      const blob = await respuesta.blob();
+      if (blob.size === 0) throw new Error('Foto vacía');
+      return [blob, nombre];
+    }
+    // SDK 58: expo/fetch serializa la interfaz Blob de File. La foto ya se convirtió a JPEG.
+    const foto = new File(uri);
+    if (!foto.exists || foto.size <= 0) throw new Error('Foto ausente o vacía');
+    return [foto, nombre];
+  } catch {
+    const mensaje = 'La foto ya no está disponible. Tome o seleccione otra e intente de nuevo.';
+    throw new ErrorApi(400, 'FOTO_NO_DISPONIBLE', mensaje, { campos: { [campo]: mensaje } });
   }
-  return [{ uri, name: nombre, type: 'image/jpeg' }];
 }
 
 const TIEMPO_SUBIDA_MS = 60000; // 300 KB por 3G rural
@@ -132,10 +142,17 @@ export const api = {
     suspender: (id, motivo, confirmar) => solicitar(`/admin/usuarios/${id}/suspender`, { metodo: 'POST', cuerpo: { motivo, confirmar } }),
     reactivar: (id) => solicitar(`/admin/usuarios/${id}/reactivar`, { metodo: 'POST' }),
     supresiones: () => solicitar('/admin/supresiones'),
-    bitacora: (pagina = 1, limite = 50) => solicitar(`/admin/bitacora${consulta({ limite, pagina: pagina > 1 ? pagina : undefined })}`),
+    bitacora: (pagina = 1, limite = 50, dia) => solicitar(`/admin/bitacora${consulta({ limite, pagina: pagina > 1 ? pagina : undefined, dia })}`),
   },
 
   // Productos (AGRO-6, AGRO-7, AGRO-18)
+  asistencia: {
+    borrador: () => solicitar('/asistencia/borrador'),
+    biblioteca: (pagina) => solicitar(`/asistencia/biblioteca?pagina=${pagina}`),
+    cargarGuardada: (cuerpo) => solicitar('/asistencia/biblioteca', { metodo: 'POST', cuerpo }),
+    sugerir: (tipo, cuerpo) => solicitar(`/asistencia/${tipo}`, { metodo: 'POST', cuerpo, tiempoEspera: 40000 }),
+    elegir: (cuerpo) => solicitar('/asistencia/borrador', { metodo: 'PUT', cuerpo }),
+  },
   catalogo: (filtros) => solicitar(`/productos${consulta(filtros)}`),
   producto: (id) => solicitar(`/productos/${id}`),
   misProductos: () => solicitar('/productos/mios'),
@@ -169,17 +186,20 @@ export const api = {
   // Sincronización sin conexión (AGRO-10)
   syncPush: (operaciones) => solicitar('/sync/push', { metodo: 'POST', cuerpo: { operaciones }, tiempoEspera: 30000 }),
   syncPull: (params = {}) => solicitar(`/sync/pull${consulta(params)}`, { tiempoEspera: 30000 }),
-  async publicarProducto(datos, { foto, miniatura }) {
+  async publicarProducto(datos, fotos) {
     const formulario = new FormData();
     formulario.append('datos', JSON.stringify(datos));
-    formulario.append('foto', ...(await archivo(foto.uri, 'foto.jpg')));
-    formulario.append('miniatura', ...(await archivo(miniatura.uri, 'miniatura.jpg')));
+    if (!datos.portadaIA) {
+      const { foto, miniatura } = fotos || {};
+      formulario.append('foto', ...(await archivo(foto?.uri, 'foto.jpg', 'foto')));
+      formulario.append('miniatura', ...(await archivo(miniatura?.uri, 'miniatura.jpg', 'miniatura')));
+    }
     return solicitar('/productos', { metodo: 'POST', cuerpo: formulario, tiempoEspera: TIEMPO_SUBIDA_MS });
   },
   /** CU-09 paso 2: foto de perfil (JPEG ≤ 300 KB, ya comprimida en el teléfono). PUT /perfil/foto. */
   async cambiarFotoPerfil(uri) {
     const formulario = new FormData();
-    formulario.append('foto', ...(await archivo(uri, 'perfil.jpg')));
+    formulario.append('foto', ...(await archivo(uri, 'perfil.jpg', 'foto')));
     return solicitar('/perfil/foto', { metodo: 'PUT', cuerpo: formulario, tiempoEspera: TIEMPO_SUBIDA_MS });
   },
 };

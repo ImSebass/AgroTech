@@ -48,7 +48,7 @@ export function diagnosticoServidor(resultado, url) {
   if (e.status === 503) return `Servidor encendido en ${url}, pero sin base de datos: encienda PostgreSQL y revise DATABASE_URL en api/.env.`;
   if (e.codigo === 'SIN_CONEXION') {
     return `Servidor: sin conexión con ${url}. Revise que la API esté encendida (npm start en la carpeta api), `
-      + 'que el teléfono esté en la misma red Wi-Fi que el computador y que el Firewall de Windows permita Node.js.';
+      + 'que el teléfono esté en la misma red Wi-Fi que el computador y que el cortafuegos (Firewall) del computador permita Node.js.';
   }
   return `Servidor: respondió con error (${e.codigo}) en ${url}.`;
 }

@@ -19,10 +19,23 @@ const { S3Client, PutObjectCommand, DeleteObjectCommand } = require('@aws-sdk/cl
  */
 const CLAVE_VALIDA = /^(productos|perfiles)\/[\w-]+\/[\w-]+\.jpg$/;
 
+/**
+ * Opciones del cliente S3. AT-15-001: con un servicio compatible se usan rutas (`/<bucket>/<clave>`), no subdominios:
+ * Neon Object Storage no admite el estilo virtual y respondería NoSuchBucket (https://neon.com/docs/storage/troubleshooting).
+ * Las sumas de verificación solo se envían cuando la operación las exige, como recomienda Neon para los compatibles.
+ */
+function opcionesCliente({ region, endpoint }) {
+  return {
+    region,
+    maxAttempts: 3,
+    ...(endpoint ? { endpoint, forcePathStyle: true, requestChecksumCalculation: 'WHEN_REQUIRED', responseChecksumValidation: 'WHEN_REQUIRED' } : {}),
+  };
+}
+
 function createAlmacenFotosS3({ bucket, region, urlBase, endpoint, cliente }) {
   if (!bucket) throw new Error('FOTOS_S3_BUCKET es obligatorio con FOTOS_DRIVER=s3.');
   if (endpoint && !urlBase) throw new Error('Con FOTOS_S3_ENDPOINT es obligatoria FOTOS_URL_BASE (URL pública del bucket).');
-  const s3 = cliente || new S3Client({ region, maxAttempts: 3, ...(endpoint ? { endpoint } : {}) });
+  const s3 = cliente || new S3Client(opcionesCliente({ region, endpoint }));
   const base = (urlBase || `https://${bucket}.s3.${region}.amazonaws.com`).replace(/\/$/, '');
   const cifrado = endpoint ? {} : { ServerSideEncryption: 'AES256' };
 
@@ -57,4 +70,4 @@ function createAlmacenFotosS3({ bucket, region, urlBase, endpoint, cliente }) {
   };
 }
 
-module.exports = { createAlmacenFotosS3 };
+module.exports = { createAlmacenFotosS3, opcionesCliente };

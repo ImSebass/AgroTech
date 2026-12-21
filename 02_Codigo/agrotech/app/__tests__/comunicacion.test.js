@@ -258,6 +258,7 @@ describe('CU-07 · Mis ventas (AGRO-13)', () => {
     await pulsar('Día anterior');
     expect(screen.getByTestId('lectura-grafico')).toHaveTextContent('1 oct: $ 0, 0 pedidos');
 
+    await pulsar('Periodo: Este mes');
     await fireEvent.press(screen.getByRole('radio', { name: 'Mes pasado' }));
     expect(await screen.findByTestId('sin-ventas')).toHaveTextContent(/Una venta cuenta cuando marca el pedido como «Entregado»/);
     expect(de(app.llamadas, 'GET /ventas?periodo=mes_anterior')).toHaveLength(1);

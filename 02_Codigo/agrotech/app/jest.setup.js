@@ -1,6 +1,10 @@
 // Red simulada con estado conmutable (modo avión): global.__red.desconectar() / conectar().
 jest.mock('@react-native-community/netinfo', () => require('./jest/redSimulada'));
 
+// AT-15-002: jest-expo simula el módulo nativo de Expo Go, y isRunningInExpoGo() daría true en todas las pruebas. Por
+// defecto las pruebas corren como la compilación nativa; global.__expoGo = true simula Expo Go.
+jest.mock('expo', () => ({ ...jest.requireActual('expo'), isRunningInExpoGo: () => global.__expoGo === true }));
+
 // Base local: SQLite real de Node en memoria con la API de expo-sqlite.
 jest.mock('expo-sqlite', () => require('./jest/sqliteNode'));
 
@@ -10,9 +14,16 @@ jest.mock('expo-file-system', () => {
     constructor(...partes) { this.uri = partes.map((p) => (typeof p === 'string' ? p : p.uri)).join('/'); }
     create() {}
   }
-  class File {
-    constructor(...partes) { this.uri = partes.map((p) => (typeof p === 'string' ? p : p.uri)).join('/'); this.exists = true; }
+  // expo-file-system implementa la interfaz Blob. Jest usa el FormData estándar de Node.
+  class File extends globalThis.Blob {
+    constructor(...partes) {
+      super(['jpeg de prueba'], { type: 'image/jpeg' });
+      this.uri = partes.map((p) => (typeof p === 'string' ? p : p.uri)).join('/');
+      global.__archivosAbiertos?.push(this.uri);
+    }
+    get exists() { return !global.__archivosInexistentes?.has(this.uri); }
     async copy() {}
+    async write() {}
     delete() { global.__archivosBorrados.push(this.uri); }
   }
   global.__archivosBorrados = [];

@@ -20,6 +20,7 @@ export function productoProvisional(op, usuario) {
     version: 0,
     fotoUrl: op.archivos && op.archivos.foto,
     miniaturaUrl: op.archivos && op.archivos.miniatura,
+    ...(d.portadaIA ? { origenFoto: d.origenPortadaIA } : {}),
     fechaPublicacion: op.creadoEn,
     actualizadoEn: op.creadoEn,
     productor: { id: usuario.id, nombre: `${usuario.nombres} ${(usuario.apellidos || ' ').charAt(0)}.`, verificado: !!usuario.verificado, calificacion: { promedio: null, total: 0 } },

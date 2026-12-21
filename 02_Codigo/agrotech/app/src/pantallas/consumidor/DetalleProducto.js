@@ -7,6 +7,7 @@ import { Aviso } from '../../componentes/Aviso';
 import { Cantidad } from '../../componentes/Cantidad';
 import { EtiquetaEstado } from '../../componentes/EtiquetaEstado';
 import { Icono } from '../../componentes/Icono';
+import { OrigenPortada } from '../../componentes/OrigenPortada';
 import { Precio } from '../../componentes/Precio';
 import { FotoProducto } from '../../componentes/TarjetaProducto';
 import { useCarrito } from '../../carrito/CarritoContext';
@@ -76,6 +77,10 @@ export default function DetalleProducto() {
         </View>
 
         <View style={styles.bloque}>
+          <OrigenPortada origen={producto.origenFoto} />
+          {['IA', 'IA_SIMULADA'].includes(producto.origenFoto) ? (
+            <Text style={tipo.pequeno}>Imagen representativa. Puede diferir del producto entregado.</Text>
+          ) : null}
           <View style={styles.categoriaFila}>
             <Icono nombre={c.icono} tamano={tamanoIcono.s} color={colores.textoSecundario} />
             <Text style={styles.categoria}>{c.nombre}</Text>

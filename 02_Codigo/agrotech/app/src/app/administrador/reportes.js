@@ -1,7 +1,8 @@
 import { useCallback, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
-import { Opciones } from '../../componentes/Opciones';
+import { SelectorFiltro } from '../../componentes/FiltrosCompactos';
+import { BotonGrande } from '../../componentes/BotonGrande';
 import { Aviso } from '../../componentes/Aviso';
 import { CargarMas } from '../../componentes/CargarMas';
 import { EstadoVacio } from '../../componentes/EstadoVacio';
@@ -30,11 +31,15 @@ export default function ReportesAdmin() {
     const r = await api.admin.reportes(filtro, pagina);
     return { items: r.reportes, hayMas: r.hayMas, total: r.total };
   }, [filtro]);
-  const { items: lista, hayMas, cargandoMas, recargar, cargarMas } = usePaginado(pedir);
+  const { items: lista, setItems, hayMas, cargando, cargandoMas, recargar, cargarMas } = usePaginado(pedir);
   const [total, setTotal] = useState(null);
   useFocusEffect(useCallback(() => {
-    recargar().then((r) => { setTotal(r.total); setError(null); }).catch((err) => setError(mensajeDeError(err)));
+    let vigente = true;
+    recargar().then((r) => { if (vigente) { setTotal(r.total); setError(null); } })
+      .catch((err) => { if (vigente) setError(mensajeDeError(err)); });
+    return () => { vigente = false; };
   }, [recargar]));
+  const cambiar = (v) => { if (v !== filtro) { setTotal(null); setItems(null); setFiltro(v); } };
 
   return (
     <FlatList
@@ -45,11 +50,11 @@ export default function ReportesAdmin() {
       ListHeaderComponent={(
         <>
           {error ? <Aviso mensaje={error} /> : null}
-          <Opciones etiqueta="Mostrar" opciones={FILTROS} valor={filtro} onCambiar={setFiltro} />
+          <SelectorFiltro etiqueta="Estado de los reportes" opciones={FILTROS} valor={filtro} onCambiar={cambiar} />
           {total ? <Text style={styles.total} testID="reportes-total">{total === 1 ? '1 reporte' : `${total} reportes`}</Text> : null}
         </>
       )}
-      ListFooterComponent={<CargarMas hayMas={hayMas} cargando={cargandoMas} onPress={() => cargarMas().catch((err) => setError(mensajeDeError(err)))} />}
+      ListFooterComponent={<CargarMas hayMas={!!lista && hayMas && !cargando} cargando={cargandoMas} onPress={() => cargarMas().catch((err) => setError(mensajeDeError(err)))} />}
       renderItem={({ item }) => {
         const estado = ESTADOS_REPORTE[item.estado] || ESTADOS_REPORTE.PENDIENTE;
         return (
@@ -77,7 +82,11 @@ export default function ReportesAdmin() {
           </Pressable>
         );
       }}
-      ListEmptyComponent={lista ? <EstadoVacio testID="reportes-vacio" icono="bandeja" titulo="No hay reportes en esta vista." /> : null}
+      ListEmptyComponent={lista && !error ? (
+        <EstadoVacio testID="reportes-vacio" icono="bandeja" titulo={filtro === 'todos' ? 'Todavía no hay reportes.' : 'No hay reportes en esta vista.'}>
+          {filtro !== 'todos' ? <BotonGrande titulo="Ver todos los reportes" variante="secundario" onPress={() => cambiar('todos')} /> : null}
+        </EstadoVacio>
+      ) : null}
     />
   );
 }

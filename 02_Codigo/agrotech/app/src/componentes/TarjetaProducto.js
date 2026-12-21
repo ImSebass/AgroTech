@@ -5,6 +5,7 @@ import { formatoCantidad, formatoPesos } from '../utilidades/formato';
 import { EtiquetaEstado } from './EtiquetaEstado';
 import { Icono } from './Icono';
 import { Precio } from './Precio';
+import { OrigenPortada, textoOrigenPortada } from './OrigenPortada';
 import { useEstrecho } from '../hooks/useEstrecho';
 import { colores, espacio, grosor, medida, movimiento, radio, tamanoIcono, tipo } from '../tema/tema';
 
@@ -86,7 +87,7 @@ export function TarjetaProducto({ producto, onPress, mostrarEstado = false, comp
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={etiqueta}
+      accessibilityLabel={[etiqueta, textoOrigenPortada(producto.origenFoto)].filter(Boolean).join(', ')}
       onPress={onPress}
       style={({ pressed }) => [
         styles.tarjeta,
@@ -97,6 +98,7 @@ export function TarjetaProducto({ producto, onPress, mostrarEstado = false, comp
       <FotoProducto uri={producto.miniaturaUrl} codigoCategoria={producto.categoria} style={enFila ? styles.fotoFila : styles.foto} />
       <View style={styles.cuerpo}>
         <Text style={styles.nombre}>{producto.nombre}</Text>
+        <OrigenPortada origen={producto.origenFoto} />
         <Precio valor={producto.precio} unidad={u.nombre} />
         <View style={styles.dato}>
           <Icono nombre="producto" tamano={tamanoIcono.s} color={colores.textoSecundario} />

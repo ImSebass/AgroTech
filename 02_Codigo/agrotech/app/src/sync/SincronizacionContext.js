@@ -97,7 +97,7 @@ export function SincronizacionProvider({ children }) {
     operaciones: operacionesEnCola,
     /** CU-02 sin red (CA-04): guarda las fotos en el teléfono y encola la publicación. */
     async publicarDespues(datos, fotos) {
-      const archivos = await guardarFotosCola(datos.id, fotos);
+      const archivos = datos.portadaIA ? null : await guardarFotosCola(datos.id, fotos);
       await encolarPublicacion(datos, archivos);
       await despuesDeEncolar();
     },

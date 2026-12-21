@@ -13,7 +13,8 @@
  *   GET  /v1/transactions/:id
  *        Consulta activa que hace la API (WOMPI_URL_API apunta aquí), con la llave privada ficticia.
  *
- * Solo escucha en 127.0.0.1.
+ * Escucha en 127.0.0.1. En la demostración con Expo Go (AT-15-002) escucha en la IP privada del equipo (`host`) para que
+ * el teléfono abra la página, y solo vuelve al retorno de la API local (`origenesRetorno`), que redirige a Expo Go.
  */
 const crypto = require('node:crypto');
 const http = require('node:http');
@@ -76,11 +77,18 @@ function leerCuerpo(req, limite = 16 * 1024) {
 
 /**
  * @param {{ puerto:number, apiUrl:string, llavePublica:string, llavePrivada:string, secretoIntegridad:string,
- *           secretoEventos:string, urlApp?:string, log?:Function }} op
+ *           secretoEventos:string, urlApp?:string, log?:Function, host?:string, origenesRetorno?:string[] }} op
  */
 function crearSimulador(op) {
   const transacciones = new Map();
   const log = op.log || (() => {});
+  const host = op.host || '127.0.0.1';
+  const origenes = new Set(op.origenesRetorno || []);
+  /** Solo se vuelve a la app web local (127.0.0.1) o a un origen de retorno declarado (la API local); nunca a otro sitio. */
+  const retornoPermitido = (url) => {
+    if (/^http:\/\/127\.0\.0\.1:\d+\//.test(url)) return true;
+    try { return origenes.has(new URL(url).origin); } catch { return false; }
+  };
 
   /** Decide un pago: registra la transacción y envía el evento firmado a la API. Lo usan la página y la siembra. */
   async function decidir({ referencia, montoCentavos, estado }) {
@@ -115,7 +123,7 @@ function crearSimulador(op) {
   }
 
   const servidor = http.createServer(async (req, res) => {
-    const url = new URL(req.url, 'http://127.0.0.1');
+    const url = new URL(req.url, `http://${host}`);
     const html = (codigo, titulo, cuerpo) => {
       res.writeHead(codigo, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
       res.end(pagina(titulo, cuerpo));
@@ -141,8 +149,7 @@ function crearSimulador(op) {
         const f = new URLSearchParams(await leerCuerpo(req));
         const { tx } = await decidir({ referencia: f.get('reference'), montoCentavos: f.get('amount'), estado: f.get('estado') });
         const redirect = f.get('redirect') || '';
-        // Solo se vuelve a direcciones de este equipo (la app web local); nunca a otro sitio.
-        if (/^http:\/\/127\.0\.0\.1:\d+\//.test(redirect)) {
+        if (retornoPermitido(redirect)) {
           const destino = new URL(redirect);
           destino.searchParams.set('id', tx.id);
           destino.searchParams.set('env', 'test');
@@ -184,7 +191,7 @@ ${enlaceApp}
 
   return new Promise((resolve, reject) => {
     servidor.once('error', reject);
-    servidor.listen(op.puerto, '127.0.0.1', () => resolve({ servidor, decidir }));
+    servidor.listen(op.puerto, host, () => resolve({ servidor, decidir }));
   });
 }
 

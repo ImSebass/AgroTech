@@ -24,7 +24,9 @@ describe('GET /api/v1/salud', () => {
     expect(res.body.estado).toBe('ok');
     expect(res.body.baseDeDatos.estado).toBe('ok');
     const ultima = fs.readdirSync(config.migrationsDir).filter((f) => /^\d{3}_/.test(f)).sort().pop().slice(0, 3);
-    expect(res.body.baseDeDatos.migracion).toBe(ultima);
+    const { rows: [aplicadas] } = await pool.query('SELECT max(version) AS ultima, array_agg(version) AS versiones FROM schema_migrations');
+    expect(aplicadas.versiones).toContain(ultima);
+    expect(res.body.baseDeDatos.migracion).toBe(aplicadas.ultima);
   });
 
   test('incluye cabeceras de seguridad y oculta X-Powered-By', async () => {

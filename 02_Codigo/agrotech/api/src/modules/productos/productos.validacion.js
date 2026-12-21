@@ -40,7 +40,7 @@ function validarPrecio(v, errs) {
 /** Cantidad con hasta 2 decimales (p. ej. 2,5 kg). */
 function validarStock(v, errs, { permitirCero }) {
   const n = numero(v);
-  const decimalesOk = Number.isFinite(n) && Math.round(n * 100) === n * 100;
+  const decimalesOk = Number.isFinite(n) && Math.round(n * 100) / 100 === n;
   if (!decimalesOk || n < 0 || n > STOCK_MAX || (!permitirCero && n === 0)) {
     errs.stock = permitirCero ? 'Escriba una cantidad de 0 o más.' : 'Escriba una cantidad mayor que 0.';
   }
