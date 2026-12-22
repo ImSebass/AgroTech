@@ -1,0 +1,12 @@
+flowchart LR
+  N0["Sin conexión<br/>Lee caché y edita operaciones permitidas."]
+  N1["Cola local<br/>Persiste la acción y su identificador."]
+  N2["Reconexión<br/>Recupera red y sincroniza."]
+  N3["API<br/>Revisa versión, permiso e idempotencia."]
+  N4["Resultado<br/>Aplica cambios o informa el conflicto."]
+  N5["Cliente<br/>Actualiza copia y estado visible."]
+  N0 --> N1
+  N1 --> N2
+  N2 --> N3
+  N3 --> N4
+  N4 --> N5

@@ -12,12 +12,18 @@
  *   npm run sembrar -- --api https://api-pruebas.agrotech.co --confirmar
  *
  * Contra una URL que no sea local exige --confirmar, para no mezclar datos de ejemplo con los del piloto.
+ *
+ * AT-15-001 (O-AT11-1): las cuentas usan el dominio reservado `.test` (RFC 2606), que nunca recibe correo real.
+ * En un entorno de demostración público, la contraseña de las cuentas ficticias se toma de SEMBRAR_CONTRASENA (cumple
+ * las reglas de registro) para no publicar la de desarrollo.
  */
 const crypto = require('node:crypto');
 const fs = require('node:fs/promises');
 const path = require('node:path');
 
-const CONTRASENA = 'cosecha2026';
+const CONTRASENA_DESARROLLO = 'cosecha2026';
+const DOMINIO_DEMO = 'agrotech-demo.test';
+const correoDemo = (clave) => `${clave}@${DOMINIO_DEMO}`;
 const FOTOS = path.join(__dirname, 'semilla');
 
 /** UUID v4 determinista a partir de un texto (mismo texto → mismo id en cada ejecución). */
@@ -71,7 +77,7 @@ function opciones(argv) {
   const api = (i >= 0 ? argv[i + 1] : `http://localhost:${process.env.PORT || 3000}`).replace(/\/$/, '');
   const host = new URL(api).hostname;
   const local = ['localhost', '127.0.0.1', '::1'].includes(host) || /^(10|192\.168|172\.(1[6-9]|2\d|3[01]))\./.test(host);
-  return { api, local, confirmar: argv.includes('--confirmar') };
+  return { api, local, confirmar: argv.includes('--confirmar'), contrasena: process.env.SEMBRAR_CONTRASENA || CONTRASENA_DESARROLLO };
 }
 
 function crearCliente(base) {
@@ -91,7 +97,7 @@ function crearCliente(base) {
   return { llamar, exigir };
 }
 
-async function sembrar({ api, log = console.log }) {
+async function sembrar({ api, log = console.log, contrasena: CONTRASENA = CONTRASENA_DESARROLLO }) {
   const { llamar, exigir } = crearCliente(api);
   const salud = exigir(await llamar('GET', '/salud'), 200);
   log(`API ${api} · migración ${salud.baseDeDatos.migracion}`);
@@ -100,7 +106,7 @@ async function sembrar({ api, log = console.log }) {
   const cuentas = {};
   for (const [rol, lista] of [['PRODUCTOR', PRODUCTORES], ['CONSUMIDOR', CONSUMIDORES]]) {
     for (const c of lista) {
-      const correo = `${c.clave}@demo.agrotech.co`;
+      const correo = correoDemo(c.clave);
       const { clave, ...datos } = c;
       let r = await llamar('POST', '/auth/registro', { json: { ...datos, correo, contrasena: CONTRASENA, rol, aceptaTratamientoDatos: true } });
       if (r.status === 409) r = await llamar('POST', '/auth/sesion', { json: { identificador: correo, contrasena: CONTRASENA } });
@@ -165,8 +171,12 @@ async function principal() {
     console.error(`La API ${op.api} no es local. Agregue --confirmar si de verdad quiere sembrar datos de ejemplo allí.`);
     process.exit(2);
   }
+  if (!op.local && !process.env.SEMBRAR_CONTRASENA) {
+    console.error('En una API no local defina SEMBRAR_CONTRASENA: la contraseña de desarrollo es pública en el repositorio.');
+    process.exit(2);
+  }
   const { cuentas, productos, resumen } = await sembrar(op);
-  console.log(`\nCuentas (contraseña para todas: ${CONTRASENA})`);
+  console.log(`\nCuentas (contraseña para todas: ${op.local ? op.contrasena : 'la de SEMBRAR_CONTRASENA'})`);
   console.table(Object.values(cuentas).map(({ nombre, rol, correo, telefono, municipio }) => ({ nombre, rol, correo, celular: telefono, municipio })));
   console.log(`Publicaciones: ${Object.keys(productos).length}`);
   console.table(resumen);
@@ -176,4 +186,4 @@ if (require.main === module) {
   principal().catch((err) => { console.error('No se pudieron sembrar los datos:', err.message); process.exit(1); });
 }
 
-module.exports = { sembrar, uuidDe, PRODUCTORES, CONSUMIDORES, PRODUCTOS, PEDIDOS };
+module.exports = { sembrar, uuidDe, correoDemo, DOMINIO_DEMO, CONTRASENA_DESARROLLO, PRODUCTORES, CONSUMIDORES, PRODUCTOS, PEDIDOS };

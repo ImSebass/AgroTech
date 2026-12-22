@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { KeyboardAvoidingView, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { CampoTexto } from '../../componentes/CampoTexto';
 import { BotonGrande } from '../../componentes/BotonGrande';
@@ -8,7 +8,7 @@ import { TituloPantalla } from '../../componentes/TituloPantalla';
 import { useSesion } from '../../sesion/SesionContext';
 import { useConexion } from '../../hooks/useConexion';
 import { mensajeDeError, validarInicio } from '../../validacion/cuenta';
-import { marco } from '../../tema/pantalla';
+import { comportamientoTeclado, marco } from '../../tema/pantalla';
 import { colores, espacio, grosor, tipo } from '../../tema/tema';
 
 /**
@@ -46,8 +46,8 @@ export default function IniciarSesion() {
   }
 
   return (
-    <KeyboardAvoidingView style={marco.pantalla} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ScrollView contentContainerStyle={marco.formulario} keyboardShouldPersistTaps="handled">
+    <KeyboardAvoidingView style={marco.pantalla} behavior={comportamientoTeclado}>
+      <ScrollView contentContainerStyle={marco.formulario} keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled">
         <TituloPantalla icono="candado" titulo="Ingrese a su cuenta" subtitulo="Con el correo o el celular con que se registró." />
 
         {!enLinea ? <Aviso tipo="sinSenal" mensaje="Sin señal. Necesita conexión para iniciar sesión." /> : null}

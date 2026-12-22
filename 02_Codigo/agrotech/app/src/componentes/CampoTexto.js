@@ -8,13 +8,13 @@ import { colores, espacio, grosor, radio, tipo, toque } from '../tema/tema';
  * Con `secreto` muestra el botón "Mostrar/Ocultar" para revisar la contraseña.
  */
 export const CampoTexto = forwardRef(function CampoTexto(
-  { etiqueta, error, ayuda, secreto = false, style, testID, ...props },
+  { etiqueta, error, ayuda, secreto = false, sufijo, compacto = false, style, testID, ...props },
   ref,
 ) {
   const [oculto, setOculto] = useState(true);
   const [enfocado, setEnfocado] = useState(false);
   return (
-    <View style={[styles.contenedor, style]}>
+    <View style={[!compacto && styles.contenedor, style]}>
       <Text style={styles.etiqueta}>{etiqueta}</Text>
       <View style={[styles.caja, enfocado && styles.cajaEnfocada, error && styles.cajaError]}>
         <TextInput
@@ -29,6 +29,7 @@ export const CampoTexto = forwardRef(function CampoTexto(
           onFocus={(e) => { setEnfocado(true); props.onFocus?.(e); }}
           onBlur={(e) => { setEnfocado(false); props.onBlur?.(e); }}
         />
+        {sufijo ? <Text style={styles.sufijo}>{sufijo}</Text> : null}
         {secreto ? (
           <Pressable
             accessibilityRole="button"
@@ -66,6 +67,9 @@ const styles = StyleSheet.create({
   ...estilosCampo,
   // Sin interlínea: en Android desplaza el texto dentro del campo.
   entrada: { ...tipo.cuerpo, lineHeight: undefined, flex: 1, minWidth: 0, paddingHorizontal: espacio.m, minHeight: toque.boton },
+  sufijo: { ...tipo.cuerpoFuerte, backgroundColor: colores.superficie, color: colores.textoSecundario,
+    borderTopRightRadius: radio.control - grosor.control, borderBottomRightRadius: radio.control - grosor.control,
+    paddingHorizontal: espacio.s, paddingVertical: espacio.s },
   mostrar: { minHeight: toque.minimo, minWidth: toque.minimo, justifyContent: 'center', paddingHorizontal: espacio.m },
   mostrarTexto: { ...tipo.pequenoFuerte, color: colores.primario },
   error: { ...tipo.pequenoFuerte, color: colores.error, marginTop: espacio.xs },

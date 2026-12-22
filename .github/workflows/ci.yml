@@ -70,7 +70,7 @@ jobs:
       - name: cfn-lint
         run: pip install --quiet 'cfn-lint>=1,<2' && cfn-lint 02_Codigo/agrotech/infra/agrotech.yaml
       - name: shellcheck
-        run: shellcheck -x 02_Codigo/agrotech/infra/servidor/*.sh
+        run: shellcheck -x 02_Codigo/agrotech/infra/servidor/*.sh 02_Codigo/agrotech/demo/*.sh
 
   app:
     name: App (React Native / Expo)

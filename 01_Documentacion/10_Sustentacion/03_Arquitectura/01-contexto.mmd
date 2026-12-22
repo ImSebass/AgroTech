@@ -1,0 +1,10 @@
+flowchart LR
+  P["Productor<br/>Publica y gestiona oferta."]
+  C["Consumidor<br/>Busca, pide y conversa."]
+  A["AgroTech<br/>Catálogo, pedidos, permisos y registro."]
+  M["Administrador<br/>Atiende reportes y actúa."]
+  S["Servicios<br/>Pago simulado e IA opcional."]
+  P -->|oferta| A
+  C -->|compra| A
+  M -->|modera| A
+  A -->|opcional| S

@@ -5,6 +5,7 @@ import * as Notifications from 'expo-notifications';
 import * as SecureStore from 'expo-secure-store';
 import NetInfo from '@react-native-community/netinfo';
 import { api } from '../api/cliente';
+import { esExpoGo } from '../entorno/modo';
 
 /**
  * Notificaciones push (CU-16 · RF-16a: aviso de nuevo pedido al productor; también "pedido pagado").
@@ -64,6 +65,8 @@ export async function registrarPush() {
     let { status } = await Notifications.getPermissionsAsync();
     if (status !== 'granted') ({ status } = await Notifications.requestPermissionsAsync());
     if (status !== 'granted') return null; // A1
+    // AT-15-002: Expo Go no tiene push remoto (SDK 53+). Con el permiso basta para los avisos locales (avisoLocal).
+    if (esExpoGo()) return null;
     const { data: token } = await Notifications.getDevicePushTokenAsync();
     // Una baja pendiente del mismo token no debe anular el registro de la cuenta que entra ahora.
     if (bajaEnCurso) await bajaEnCurso;
@@ -73,6 +76,41 @@ export async function registrarPush() {
     return token;
   } catch {
     return null; // sin Firebase configurado (Expo Go) o sin señal: se reintenta en el próximo inicio de sesión (A2)
+  }
+}
+
+/**
+ * AT-15-002 · Expo Go: el aviso que en el APK llegaría por FCM se muestra como notificación LOCAL al recibirlo por el
+ * canal de tiempo real (con la app abierta o recién en segundo plano). Mismas reglas que el push (O-1): texto genérico por
+ * tipo, sin datos personales, y `idDestinatario` para que solo lo vea y lo abra la cuenta con sesión. Fuera de Expo Go no
+ * hace nada (allí el aviso llega por FCM).
+ */
+const TEXTO_LOCAL = Object.freeze({
+  PEDIDO_NUEVO: ['Nuevo pedido', 'Tiene un pedido nuevo. Ábralo para aceptarlo.'],
+  PEDIDO_PAGADO: ['Pedido pagado', 'El pago en línea fue aprobado. Ya puede aceptar el pedido.'],
+  PEDIDO_ACEPTADO: ['Pedido aceptado', 'Su pedido fue aceptado. Le avisaremos cuando salga.'],
+  PEDIDO_EN_CAMINO: ['Pedido en camino', 'Su pedido va en camino.'],
+  PEDIDO_ENTREGADO: ['Pedido entregado', 'Su pedido fue entregado. Ya puede calificarlo.'],
+  PEDIDO_CANCELADO: ['Pedido cancelado', 'Se canceló un pedido. Ábralo para ver el detalle.'],
+  MENSAJE: ['Mensaje nuevo', 'Tiene un mensaje nuevo en un pedido.'],
+});
+
+export async function avisoLocal(notificacion) {
+  if (!esExpoGo() || !usuarioActual || !notificacion) return false;
+  const [titulo, cuerpo] = TEXTO_LOCAL[notificacion.tipo] || ['AgroTech', 'Tiene un aviso nuevo. Ábralo en la app.'];
+  const idPedido = notificacion.datos && typeof notificacion.datos.idPedido === 'string' && ID_SEGURO.test(notificacion.datos.idPedido)
+    ? notificacion.datos.idPedido : undefined;
+  try {
+    await Notifications.scheduleNotificationAsync({
+      content: {
+        title: titulo, body: cuerpo,
+        data: { idDestinatario: usuarioActual, ...(idPedido ? { idPedido, abrir: notificacion.tipo === 'MENSAJE' ? 'CHAT' : 'PEDIDO' } : {}) },
+      },
+      trigger: null,
+    });
+    return true;
+  } catch {
+    return false; // sin permiso: el aviso sigue en la bandeja interna
   }
 }
 

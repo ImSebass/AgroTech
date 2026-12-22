@@ -8,7 +8,7 @@ export default function ProductorLayout() {
     <View style={{ flex: 1 }}>
       <Stack screenOptions={opcionesEncabezado}>
         <Stack.Screen name="index" options={{ title: 'AgroTech' }} />
-        <Stack.Screen name="publicar" options={{ title: 'Publicar producto' }} />
+        <Stack.Screen name="publicar" options={{ title: 'Publicar producto', headerShown: false }} />
         <Stack.Screen name="productos" options={{ title: 'Mis productos' }} />
         <Stack.Screen name="editar/[id]" options={{ title: 'Precio y cantidad' }} />
         <Stack.Screen name="pedidos" options={{ title: 'Mis pedidos' }} />

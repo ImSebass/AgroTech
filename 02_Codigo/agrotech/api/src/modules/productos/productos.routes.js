@@ -18,9 +18,9 @@ const { createProductosController } = require('./productos.controller');
  *   PATCH /productos/{id}/estado  JWT · productor  CU-10 / RF-10 { accion: PAUSAR | REACTIVAR | RETIRAR, version }
  * Catálogo: ?municipio&categoria&precioMin&precioMax&q&orden=recientes|precio_asc|precio_desc|calificacion|cercania&lat&lon&radioKm
  */
-function productosRoutes({ pool, tokens, almacenFotos }) {
+function productosRoutes({ pool, tokens, almacenFotos, asistencia }) {
   const productosRepository = createProductosRepository({ pool });
-  const productosService = createProductosService({ productosRepository, almacenFotos, limitesFotos: config.fotos });
+  const productosService = createProductosService({ productosRepository, almacenFotos, limitesFotos: config.fotos, asistencia });
   const controller = createProductosController({ productosService, urlBaseFotos: config.fotos.urlBase });
 
   // Las fotos quedan en memoria (≤ 300 KB) y el servicio decide si se guardan.

@@ -110,9 +110,11 @@ for (const vista of VISTAS) {
       // Catálogo y ficha.
       await iniciarSesion(page, d.andres.correo);
       await expect(page.getByRole('button', { name: /^Mi carrito/ })).toBeVisible({ timeout: 15_000 });
-      await page.getByRole('button', { name: 'Filtro Municipio' }).click();
-      await page.getByLabel('Buscar en Municipio').fill(MUNICIPIO.toLowerCase());
-      await page.getByRole('button', { name: MUNICIPIO, exact: true }).click();
+      await page.getByRole('button', { name: 'Filtros', exact: true }).click();
+      await page.getByRole('button', { name: 'Elegir municipio' }).click();
+      await page.getByLabel('Buscar municipio').fill(MUNICIPIO.toLowerCase());
+      await page.getByRole('radio', { name: MUNICIPIO, exact: true }).click();
+      await page.getByRole('button', { name: 'Aplicar filtros' }).click();
       const tarjeta = page.getByRole('button', { name: /^Papa pastusa de páramo, / }).first();
       await expect(tarjeta).toBeVisible({ timeout: 15_000 });
       await capturar('catalogo');
@@ -189,7 +191,7 @@ for (const vista of VISTAS) {
       await capturar('editar_producto');
       await volver(page);
       await page.getByRole('button', { name: 'Publicar producto' }).first().click();
-      await expect(page.getByRole('button', { name: 'Tomar foto' })).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Subir foto propia' })).toBeVisible();
       await capturar('publicar');
       await volver(page);
       await volver(page);

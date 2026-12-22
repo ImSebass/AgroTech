@@ -57,6 +57,10 @@ module.exports = defineConfig({
       timeout: 60_000,
       env: {
         NODE_ENV: 'development',
+        AGROTECH_REVISION_LOCAL: '1',
+        AGROTECH_AI_ENABLED: process.env.E2E_IA_SIMULADA === '1' ? 'true' : 'false',
+        AGROTECH_AI_MODE: 'simulado',
+        FOTOS_DIR: require('node:path').resolve(__dirname, 'resultados/fotos-e2e'),
         HOST: '127.0.0.1', // secreto JWT de pruebas público: solo accesible desde este equipo
         PORT: new URL(API).port,
         DATABASE_URL: BASE_DATOS,

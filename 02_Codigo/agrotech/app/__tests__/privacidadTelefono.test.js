@@ -8,7 +8,7 @@ import { establecerToken } from '../src/api/cliente';
 import { baseLocal, borrarDatosLocales, enTransaccion, guardarMeta, leerMeta, reiniciarBaseLocalParaPruebas } from '../src/local/baseLocal';
 import { encolarPublicacion, operacionesEnCola } from '../src/local/cola';
 import { avisoVisible, presentarAviso, desregistrarPush, establecerUsuarioPush, procesarBajaPendiente, registrarPush, reiniciarPushParaPruebas } from '../src/notificaciones/push';
-import { apiFalsa, sesionDe, usuarioAndres, usuarioRosa } from './apiFalsa';
+import { apiFalsa, sesionDe, usuarioRosa } from './apiFalsa';
 
 /**
  * AT-05-002 · privacidad y aislamiento en el teléfono:

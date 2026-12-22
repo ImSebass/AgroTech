@@ -1,0 +1,10 @@
+flowchart LR
+  APP["Cliente Expo / web<br/>Expo Router; vistas y roles."]
+  LOC["Datos locales<br/>SQLite nativo y persistencia web."]
+  API["API Express<br/>REST, WebSocket, roles y reglas."]
+  PG["PostgreSQL + PostGIS<br/>Transacciones, catálogo y cercanía."]
+  IMG["Medios locales<br/>Fotos y portadas representativas."]
+  APP -->|REST / WS| API
+  APP -->|caché / cola| LOC
+  API -->|SQL| PG
+  API -->|archivos| IMG

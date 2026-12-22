@@ -35,7 +35,7 @@ test('CP-01 (UI): registrarse como consumidor abre la sesión en el catálogo', 
   await page.getByRole('checkbox', { name: /^Autorizo el tratamiento/ }).click();
   await page.getByRole('button', { name: 'Crear cuenta' }).click();
   await expect(page.getByRole('button', { name: /^Mi carrito/ })).toBeVisible({ timeout: 15_000 });
-  await expect(page.getByRole('button', { name: 'Filtro Municipio' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Filtros', exact: true })).toBeVisible();
 
   // La cuenta existe con su rol (verificado por la API).
   const sesion = await json(await api.post('auth/sesion', { data: { identificador: correo, contrasena: CONTRASENA } }));
@@ -50,16 +50,22 @@ test('CP-04: publicar en modo avión queda «Pendiente» y se publica solo al vo
 
   await red(page, false);
   await page.getByRole('button', { name: 'Publicar producto' }).click();
-  await expect(page.getByText(/Puede publicar igual/)).toBeVisible();
+  await expect(page.getByText(/Puede publicar y dejar el envío pendiente/)).toBeVisible();
+  await page.getByRole('button', { name: 'Subir foto propia' }).click();
   const elegir = page.waitForEvent('filechooser');
   await page.getByRole('button', { name: 'Elegir de la galería' }).click();
   await (await elegir).setFiles(path.resolve(__dirname, '../fixtures/papa.jpg'));
   await expect(page.getByLabel('Foto del producto')).toBeVisible({ timeout: 15_000 });
-  await page.getByRole('radio', { name: 'Tomate' }).click();
   await page.getByLabel('Nombre del producto').fill(nombre);
+  await page.getByRole('button', { name: 'Continuar', exact: true }).click();
+  await page.getByRole('button', { name: 'Categoría', exact: true }).click();
+  await page.getByRole('radio', { name: 'Hortalizas' }).click();
+  await page.getByRole('button', { name: 'Unidad de venta', exact: true }).click();
+  await page.getByRole('radio', { name: 'Canastilla' }).click();
   await page.getByLabel('Cantidad disponible').fill('12');
   await page.getByLabel(/^Precio por/).fill('45000');
-  await page.getByRole('button', { name: 'Publicar', exact: true }).click();
+  await page.getByRole('button', { name: 'Ver vista previa', exact: true }).click();
+  await page.getByRole('button', { name: 'Publicar producto', exact: true }).click();
 
   await expect(page.getByTestId('aviso-en-cola')).toBeVisible({ timeout: 15_000 });
   const tarjeta = page.getByRole('button', { name: new RegExp(`^${nombre}`) });
@@ -83,10 +89,10 @@ test('CP-05 (UI): filtro por municipio con 3G simulado en máximo 3 s', { tag: '
   }
   const andres = await crearCuenta(api);
   await entrar(page, andres.correo);
-  await expect(page.getByRole('button', { name: 'Filtro Municipio' })).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole('button', { name: 'Filtros', exact: true })).toBeVisible({ timeout: 15_000 });
   await page.waitForTimeout(1500);
   // Regresión: con muchos productos la barra de filtros no debe quedar aplastada bajo la lista.
-  const chip = page.getByRole('button', { name: 'Filtro Municipio' });
+  const chip = page.getByRole('button', { name: 'Filtros', exact: true });
   expect(await chip.evaluate((el) => {
     const r = el.getBoundingClientRect();
     return el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
@@ -95,11 +101,15 @@ test('CP-05 (UI): filtro por municipio con 3G simulado en máximo 3 s', { tag: '
   await emular3G(page);
   const tiempos = [];
   for (let i = 0; i < 5; i += 1) {
-    await page.getByRole('button', { name: /^Filtro (Municipio|Todos)/ }).click();
-    await page.getByLabel('Buscar en Municipio').fill('abre');
+    await chip.click();
+    await page.getByRole('button', { name: 'Elegir municipio' }).click();
+    await page.getByLabel('Buscar municipio').fill('abre');
+    await page.getByRole('radio', { name: 'Ábrego', exact: true }).click();
     const inicio = Date.now();
-    await page.getByRole('button', { name: 'Ábrego', exact: true }).click();
-    await page.waitForResponse((r) => r.url().includes('municipio=%C3%81brego') && r.status() === 200);
+    await Promise.all([
+      page.waitForResponse((r) => r.url().includes('municipio=%C3%81brego') && r.status() === 200),
+      page.getByRole('button', { name: 'Aplicar filtros' }).click(),
+    ]);
     await expect.poll(async () => {
       const t = await tarjetasVisibles(page);
       return t.length > 0 && t.every((x) => x.municipio === 'Ábrego');
@@ -107,9 +117,8 @@ test('CP-05 (UI): filtro por municipio con 3G simulado en máximo 3 s', { tag: '
     tiempos.push(Date.now() - inicio);
 
     // Volver a "Todos" para la siguiente medición (no se mide).
-    await page.getByRole('button', { name: 'Filtro Ábrego' }).click();
-    await page.getByRole('button', { name: 'Todos los municipios' }).click();
-    await expect(page.getByRole('button', { name: 'Filtro Municipio' })).toBeVisible();
+    await page.getByRole('button', { name: 'Quitar Ábrego' }).click();
+    await expect(chip).toBeVisible();
     await page.waitForTimeout(1000);
   }
   const p95 = percentil(tiempos, 95);

@@ -43,7 +43,9 @@ saber de dónde viene el producto ni coordinar la entrega. La conectividad en el
 
 ## Características
 - **Catálogo:** búsqueda, filtros y ordenación por cercanía (PostGIS), ficha de producto con fotos y opiniones.
-- **Publicaciones del productor:** alta, edición, fotos (comprimidas en el teléfono) y control de existencias.
+- **Publicaciones del productor:** alta guiada en tres pasos (Producto, Datos de venta y Vista previa), borradores, edición,
+  fotos comprimidas en el teléfono y control de existencias.
+- **Asistencia de IA opcional:** propone datos del producto y una portada representativa que el productor debe aprobar.
 - **Pedidos:** carrito, confirmación, estados del pedido y avisos al productor y al consumidor.
 - **Pagos:** checkout de Wompi, eventos firmados, consulta activa del estado y conciliación; contra entrega como alternativa.
 - **Comunicación:** chat por pedido y avisos en tiempo real por WebSocket, con notificaciones push (FCM) cuando se configuran.
@@ -65,6 +67,7 @@ saber de dónde viene el producto ni coordinar la entrega. La conectividad en el
 |---|---|
 | App móvil | Expo SDK 58, React Native 0.88, React 19, Expo Router, expo-sqlite (SQLCipher), expo-secure-store, expo-notifications |
 | API | Node.js 22, Express 5, `pg`, `ws`, JSON Web Tokens, bcryptjs, multer, nodemailer |
+| IA (opcional) | Cloudflare Workers AI, o un simulador local sin Internet |
 | Datos | PostgreSQL 17 con PostGIS 3.5; fotos en disco local o en almacenamiento compatible con S3 |
 | Pagos | Wompi (Sandbox) |
 | Pruebas | Jest, Supertest, Testing Library y Playwright |
@@ -92,43 +95,60 @@ La app guarda una copia local cifrada y sincroniza con la API (`/sync/push` y `/
 ## Estructura del repositorio
 ```
 .github/                 Integración continua, pruebas de sistema, Dependabot y plantillas
-02_Codigo/agrotech/
+01_Documentacion/        Entregas académicas, diagramas, gestión, evidencias y sustentación
+02_Codigo/agrotech/      El producto
 ├── api/                 API REST y servidor WebSocket (Node.js)
 ├── app/                 App móvil (Expo / React Native)
 ├── db/migrations/       Migraciones SQL de PostgreSQL + PostGIS (001 a 007)
 ├── e2e/                 Pruebas de sistema y banco de pruebas (Playwright)
-├── revision/            Entorno de revisión local con un solo comando
+├── demo/                Arranque y parada de la demostración en Linux (.sh) y Windows (.ps1)
+├── revision/            Lanzador común de la demostración, datos ficticios y simulador de pagos
 ├── infra/               Plantilla de infraestructura y scripts de servidor (referencia)
-└── docs/                API, diseño, pagos, pruebas, despliegue y decisiones
+└── docs/                Manuales, API, diseño, pagos, pruebas, despliegue y decisiones
+03_Pruebas_del_Sistema/  Informes, resultados y evidencias de las pruebas
 ```
+
+Guías principales: [entorno local en Linux y Windows](02_Codigo/agrotech/docs/desarrollo/ENTORNO_LOCAL.md),
+[demostración en el teléfono](02_Codigo/agrotech/docs/demo/DEMO_EXPO_GO.md),
+[manual técnico](02_Codigo/agrotech/docs/MANUAL_TECNICO.md) y
+[manual de usuario](02_Codigo/agrotech/docs/MANUAL_USUARIO.md).
 
 ## Requisitos
-- Node.js 22 o superior y npm.
-- PostgreSQL 17 con la extensión PostGIS, local o en contenedor (por ejemplo, la imagen `postgis/postgis:17-3.5`).
-- Para la app en un teléfono: una compilación de desarrollo o un APK generado con EAS. La vista web (`npm run web`) sirve para
-  revisar pantallas.
+- Linux o Windows, con Git, Node.js 22.13 o superior con npm, y Docker. En Windows, además, PowerShell 7.
+- Para verla en el teléfono: Expo Go compatible con SDK 58, en la misma red Wi-Fi que el computador.
 
 ## Instalación y ejecución local
-Guía detallada, con solución de problemas: [`02_Codigo/agrotech/README.md`](02_Codigo/agrotech/README.md).
-
 ```bash
-# API
-cd 02_Codigo/agrotech/api
-cp .env.example .env        # ajustar DATABASE_URL y generar JWT_SECRETO
-npm ci
-npm run migrate
-npm run sembrar             # datos de demostración (opcional)
-npm run dev                 # http://localhost:3000/api/v1/salud
-
-# App
-cd ../app
-cp .env.example .env
-npm ci
-npm start
+git clone https://github.com/ImSebass/AgroTech.git
+cd AgroTech/02_Codigo/agrotech
+npm --prefix api ci
+npm --prefix app ci
+npm --prefix e2e ci
+docker pull postgis/postgis:17-3.5
 ```
 
-Revisión local de toda la app con un solo comando (base de datos efímera y simulador de pagos):
-[`docs/diseno/REVISION_LOCAL.md`](02_Codigo/agrotech/docs/diseno/REVISION_LOCAL.md).
+El lanzador crea una base temporal, carga datos ficticios, arranca la API y Expo, y muestra el código QR. No hay que
+configurar nada antes. Se cierra con **Ctrl+C**, y los datos temporales se borran.
+
+En Linux:
+
+```bash
+./demo/iniciar-agrotech.sh                  # con el teléfono
+./demo/iniciar-agrotech.sh --ia-simulada    # con sugerencias de IA simuladas
+./demo/iniciar-agrotech.sh --web            # solo en el navegador
+```
+
+En Windows:
+
+```powershell
+pwsh -NoProfile -File .\demo\Iniciar-AgroTech.ps1 -DatosTemporales
+pwsh -NoProfile -File .\demo\Iniciar-AgroTech.ps1 -DatosTemporales -IASimulada
+node revision/iniciar.js
+```
+
+Para preparar un equipo nuevo, ver las demás modalidades o ejecutar la API por separado:
+[guía del entorno local](02_Codigo/agrotech/docs/desarrollo/ENTORNO_LOCAL.md). Guía técnica y solución de problemas:
+[`02_Codigo/agrotech/README.md`](02_Codigo/agrotech/README.md).
 
 ## Variables de entorno
 Las plantillas con valores ficticios están en [`api/.env.example`](02_Codigo/agrotech/api/.env.example) y

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { KeyboardAvoidingView, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as Crypto from 'expo-crypto';
 import { BotonGrande } from './BotonGrande';
@@ -13,7 +13,7 @@ import { MOTIVOS_REPORTE } from '../datos/fase2';
 import { mensajeDeError } from '../validacion/cuenta';
 import { Icono } from './Icono';
 import { TituloPantalla } from './TituloPantalla';
-import { marco } from '../tema/pantalla';
+import { comportamientoTeclado, marco } from '../tema/pantalla';
 import { colores, espacio, tamanoIcono, tipo } from '../tema/tema';
 
 const QUE = { PRODUCTO: 'la publicación', CALIFICACION: 'el comentario', PEDIDO: 'el pedido' };
@@ -70,8 +70,8 @@ export function PantallaReportar() {
   }
 
   return (
-    <KeyboardAvoidingView style={marco.pantalla} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ScrollView contentContainerStyle={marco.formulario} keyboardShouldPersistTaps="handled">
+    <KeyboardAvoidingView style={marco.pantalla} behavior={comportamientoTeclado}>
+      <ScrollView contentContainerStyle={marco.formulario} keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled">
         <TituloPantalla icono="reportar" titulo={`Reportar ${QUE[tipo] || 'contenido'}`} subtitulo={titulo || null} />
         {aviso ? <Aviso tipo={aviso.tipo} mensaje={aviso.mensaje} testID="aviso-reporte" /> : null}
         {hecho ? (

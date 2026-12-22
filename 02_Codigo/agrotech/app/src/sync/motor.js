@@ -26,7 +26,8 @@ const errorDe = (e) => ({ codigo: e.codigo, mensaje: e.mensaje || e.message, det
 async function enviarPublicacion(op, resumen) {
   await marcarEnviando([op.id]);
   try {
-    const r = await api.publicarProducto(op.payload, { foto: { uri: op.archivos.foto }, miniatura: { uri: op.archivos.miniatura } });
+    const fotos = op.payload.portadaIA ? undefined : { foto: { uri: op.archivos.foto }, miniatura: { uri: op.archivos.miniatura } };
+    const r = await api.publicarProducto(op.payload, fotos);
     await guardarProductos([r.producto]);
     await quitarPublicada(op.id, { idEntidad: op.idEntidad, versionNueva: r.producto.version });
     await borrarFotosCola(op.archivos);

@@ -11,7 +11,8 @@ ejecutar y probar el código. La presentación general del proyecto está en el 
 | `api/` | API REST y servidor WebSocket en Node.js (Express 5) |
 | `db/migrations/` | Migraciones SQL versionadas de PostgreSQL + PostGIS (001 a 007) |
 | `e2e/` | Pruebas de sistema CP-01…CP-30 y banco BP-001…BP-103 (Playwright) |
-| `revision/` | Revisión local de toda la app con un solo comando |
+| `demo/` | Arranque y parada de la demostración en Linux (`.sh`) y Windows (`.ps1`) |
+| `revision/` | Lanzador común de la demostración, datos ficticios y simulador de pagos |
 | `infra/` | Plantilla de infraestructura y scripts de servidor (referencia; el alojamiento definitivo está por decidir) |
 | `docs/` | API, diseño, pagos, pruebas, despliegue y decisiones técnicas |
 
@@ -19,6 +20,9 @@ ejecutar y probar el código. La presentación general del proyecto está en el 
 
 | Tema | Documento |
 |---|---|
+| Preparar el equipo (Linux y Windows) | [`docs/desarrollo/ENTORNO_LOCAL.md`](docs/desarrollo/ENTORNO_LOCAL.md) |
+| Manual técnico y manual de usuario | [`docs/MANUAL_TECNICO.md`](docs/MANUAL_TECNICO.md) · [`docs/MANUAL_USUARIO.md`](docs/MANUAL_USUARIO.md) |
+| Demostración en el teléfono | [`docs/demo/DEMO_EXPO_GO.md`](docs/demo/DEMO_EXPO_GO.md) |
 | Contrato de la API | [`docs/API.md`](docs/API.md) |
 | Convenciones de trabajo | [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md) · [`CHANGELOG.md`](CHANGELOG.md) |
 | Plan de desarrollo y decisiones | [`docs/PLAN_DESARROLLO.md`](docs/PLAN_DESARROLLO.md) · [`docs/decisiones/`](docs/decisiones/) |
@@ -38,10 +42,10 @@ ejecutar y probar el código. La presentación general del proyecto está en el 
 
 ## Requisitos
 
-- Node.js 22 o superior y npm.
+- Node.js 22.13 o superior y npm.
 - PostgreSQL con la extensión PostGIS (local o en contenedor, por ejemplo `postgis/postgis:17-3.5`).
-- Para la app en Android: una compilación de desarrollo o un APK de EAS. La vista web (`npm run web`) sirve para revisar
-  pantallas.
+- Docker, para la demostración y la base de pruebas.
+- Para la app en el teléfono: Expo Go compatible con SDK 58. La vista web (`npm run web`) sirve para revisar pantallas.
 
 ## Puesta en marcha
 
@@ -61,7 +65,7 @@ npm ci
 npm run migrate               # aplica db/migrations
 npm run dev                   # http://localhost:3000/api/v1/salud (aplica solo las migraciones pendientes al arrancar)
 npm test                      # pruebas unitarias y de integración
-npm run sembrar               # datos de demostración (cuentas *@demo.agrotech.co, contraseña de demostración cosecha2026)
+npm run sembrar               # datos de demostración (cuentas *@agrotech-demo.test, contraseña de desarrollo cosecha2026)
 ADMIN_CONTRASENA='<contraseña robusta>' npm run crear-admin -- --correo admin@ejemplo.co --telefono 3001234567 --municipio Pamplona
 ```
 
@@ -104,6 +108,11 @@ npm test
 `node revision/iniciar.js` levanta una base de datos efímera, la API con datos de demostración, un simulador de pagos y la
 vista web de la app. Guía: [`docs/diseno/REVISION_LOCAL.md`](docs/diseno/REVISION_LOCAL.md).
 
+### Demostración en el teléfono con Expo Go
+
+`./demo/iniciar-agrotech.sh` en Linux o `demo/Iniciar-AgroTech.ps1 -DatosTemporales` en Windows levantan lo mismo en la IP
+privada del equipo, junto con Expo, y muestran el código QR. Guía: [`docs/demo/DEMO_EXPO_GO.md`](docs/demo/DEMO_EXPO_GO.md).
+
 ### Solución de problemas: «No hay conexión con el servidor»
 
 En desarrollo, la pantalla de bienvenida muestra a qué dirección intenta llegar la app y qué revisar.
@@ -133,7 +142,8 @@ E2E_DATABASE_URL=postgres://postgres:postgres@localhost:5432/agrotech_e2e npm ru
 ## Producción y versión Android
 
 Nada está desplegado todavía. La preparación (variables, requisitos del alojamiento y comprobaciones previas) está en
-[`docs/despliegue/PREPARACION_DESPLIEGUE.md`](docs/despliegue/PREPARACION_DESPLIEGUE.md). La plantilla de AWS de `infra/` y
+[`docs/despliegue/PREPARACION_DESPLIEGUE.md`](docs/despliegue/PREPARACION_DESPLIEGUE.md), y el plan, en
+[`docs/despliegue/PLAN_DESPLIEGUE.md`](docs/despliegue/PLAN_DESPLIEGUE.md). La plantilla de AWS de `infra/` y
 [`docs/despliegue/RUNBOOK.md`](docs/despliegue/RUNBOOK.md) describen una opción anterior; el proveedor definitivo se decidirá
 con una comparación de alojamientos gratuitos.
 

@@ -7,7 +7,7 @@
 const TOQUE_MINIMO = 48;
 
 async function revisarAccesibilidad(page) {
-  return page.$$eval('[role="button"], [role="radio"], [role="checkbox"], [role="link"], input, textarea', (els, minimo) => els
+  return page.$$eval('[role="button"], [role="radio"], [role="checkbox"], [role="switch"], [role="link"], input, textarea', (els, minimo) => els
     .filter((e) => e.offsetParent !== null)
     .map((e) => {
       const r = e.getBoundingClientRect();

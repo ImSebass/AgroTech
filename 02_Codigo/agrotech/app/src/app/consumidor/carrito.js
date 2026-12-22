@@ -1,5 +1,6 @@
+import { comportamientoTeclado } from '../../tema/pantalla';
 import { useRef, useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { KeyboardAvoidingView, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { BotonGrande } from '../../componentes/BotonGrande';
 import { CampoTexto } from '../../componentes/CampoTexto';
@@ -10,6 +11,7 @@ import { EstadoVacio } from '../../componentes/EstadoVacio';
 import { Icono } from '../../componentes/Icono';
 import { Precio } from '../../componentes/Precio';
 import { FotoProducto } from '../../componentes/TarjetaProducto';
+import { OrigenPortada } from '../../componentes/OrigenPortada';
 import { api } from '../../api/cliente';
 import { useCarrito } from '../../carrito/CarritoContext';
 import { useConexion } from '../../hooks/useConexion';
@@ -88,8 +90,8 @@ export default function Carrito() {
   }
 
   return (
-    <KeyboardAvoidingView style={styles.pantalla} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ScrollView ref={scrollRef} contentContainerStyle={styles.contenido} keyboardShouldPersistTaps="handled">
+    <KeyboardAvoidingView style={styles.pantalla} behavior={comportamientoTeclado}>
+      <ScrollView ref={scrollRef} contentContainerStyle={styles.contenido} keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled">
         {!enLinea ? <Aviso tipo="sinSenal" mensaje="Sin señal. Puede revisar el carrito; para confirmar necesita conexión." /> : null}
         {aviso ? <Aviso tipo={aviso.tipo} mensaje={aviso.mensaje} testID="aviso-carrito" /> : null}
         {carrito.grupos.length > 1 ? (
@@ -112,7 +114,8 @@ export default function Carrito() {
                   <FotoProducto uri={l.producto.miniaturaUrl} codigoCategoria={l.producto.categoria} style={styles.foto} />
                   <View style={styles.lineaCuerpo}>
                     <View style={styles.lineaTitulo}>
-                      <Text style={styles.nombre}>{l.producto.nombre}</Text>
+                  <Text style={styles.nombre}>{l.producto.nombre}</Text>
+                  <OrigenPortada origen={l.producto.origenFoto} />
                       <Text style={styles.lineaTotal}>{formatoPesos(l.cantidad * l.producto.precio)}</Text>
                     </View>
                     <Text style={styles.detalle}>{formatoPesos(l.producto.precio)} por {u.singular}</Text>

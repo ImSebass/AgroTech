@@ -8,6 +8,8 @@
  *
  * Los enlaces https universales quedan para el Bloque P, cuando exista el dominio.
  */
+import { esExpoGo } from '../entorno/modo';
+
 const SEGMENTO = /^[A-Za-z0-9-]{1,64}$/;
 const INICIO = '/';
 
@@ -35,6 +37,12 @@ function idDeConsulta(consulta) {
 export function rutaDeEnlace(entrada) {
   if (typeof entrada !== 'string') return INICIO;
   let texto = entrada.trim();
+  // AT-15-002 · Expo Go: los enlaces son exp://<host>:<puerto>/--/<ruta>. Solo en Expo Go, y la ruta pasa por las mismas
+  // reglas de abajo; en el APK un enlace exp:// sigue llevando al inicio.
+  if (esExpoGo()) {
+    const expo = /^exps?:\/\/[^/?#]+\/--(\/.*)?$/i.exec(texto) || /^\/--(\/.*)?$/.exec(texto);
+    if (expo) texto = expo[1] || '/';
+  }
   if (/^agrotech:\/\//i.test(texto)) texto = `/${texto.slice('agrotech://'.length)}`;
   else if (/^[a-z][a-z0-9+.-]*:/i.test(texto)) return INICIO; // otro esquema (https, javascript, otra app…)
   if (!texto.startsWith('/')) return INICIO;

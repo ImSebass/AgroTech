@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { OrigenPortada } from '../../componentes/OrigenPortada';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { BotonGrande } from '../../componentes/BotonGrande';
 import { CampoTexto } from '../../componentes/CampoTexto';
@@ -17,7 +18,7 @@ import { formatoCantidad, leerNumero } from '../../utilidades/formato';
 import { errorCantidad, errorPrecio } from '../../validacion/producto';
 import { mensajeDeError } from '../../validacion/cuenta';
 import { Precio } from '../../componentes/Precio';
-import { marco } from '../../tema/pantalla';
+import { comportamientoTeclado, marco } from '../../tema/pantalla';
 import { colores, espacio, grosor, medida, radio, tipo } from '../../tema/tema';
 
 const ACCIONES = {
@@ -210,11 +211,12 @@ export default function EditarProducto() {
   const conError = producto.sync && producto.sync.estado === 'CON_ERROR';
   const conflicto = conError && producto.sync.error && producto.sync.error.codigo === 'CONFLICTO_VERSION';
   return (
-    <KeyboardAvoidingView style={marco.pantallaSuperficie} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ScrollView contentContainerStyle={marco.contenido} keyboardShouldPersistTaps="handled">
+    <KeyboardAvoidingView style={marco.pantallaSuperficie} behavior={comportamientoTeclado}>
+      <ScrollView contentContainerStyle={marco.contenido} keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled">
         {/* Cabecera: lo que el comprador ve hoy en el catálogo (foto, nombre, tablilla de precio, cantidad y estado). */}
         <View style={styles.cabecera}>
           <FotoProducto uri={producto.miniaturaUrl} codigoCategoria={producto.categoria} style={styles.foto} />
+          <OrigenPortada origen={producto.origenFoto} />
           <View style={styles.cabeceraTexto}>
             <Text style={styles.nombre} accessibilityRole="header">{producto.nombre}</Text>
             <Precio valor={producto.precio} unidad={u.singular} />

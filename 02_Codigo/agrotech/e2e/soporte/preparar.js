@@ -23,13 +23,18 @@ const DEL_SISTEMA = ['PATH', 'Path', 'PATHEXT', 'SystemRoot', 'SYSTEMROOT', 'Com
 function entornoLimpio(extra) {
   const env = {};
   for (const k of DEL_SISTEMA) if (process.env[k] !== undefined) env[k] = process.env[k];
-  return { ...env, ...extra };
+  return { ...env, AGROTECH_REVISION_LOCAL: '1', EXPO_NO_DOTENV: '1', ...extra };
 }
 
 const node = (args, cwd, extra) => execFileSync(process.execPath, args, { cwd, stdio: 'inherit', env: entornoLimpio(extra) });
 
 node(['scripts/crear-base.js'], api, { DATABASE_URL: BASE_DATOS });
 node(['src/db/migrate.js'], api, { DATABASE_URL: BASE_DATOS, JWT_SECRETO: SECRETO_E2E });
+if (process.env.E2E_IA_SIMULADA === '1') {
+  node(['src/db/migrate.js'], api, {
+    DATABASE_URL: BASE_DATOS, JWT_SECRETO: SECRETO_E2E, MIGRATIONS_DIR: path.resolve(api, '../db/asistencia'),
+  });
+}
 // Fase 2 · CP-30: cuenta de administrador del panel (si ya existe, el script lo informa y se sigue).
 try {
   node(['scripts/crear-admin.js', '--correo', ADMIN.correo, '--telefono', ADMIN.telefono, '--nombres', 'Admin',

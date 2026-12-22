@@ -1,3 +1,5 @@
+import { ZonaTeclado } from '../../componentes/ZonaTeclado';
+import { OrigenPortada } from '../../componentes/OrigenPortada';
 import { useCallback, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
@@ -77,91 +79,94 @@ export default function RevisarReporte() {
   }
 
   return (
-    <ScrollView style={marco.pantallaSuperficie} contentContainerStyle={marco.contenido}>
-      {aviso ? <Aviso tipo={aviso.tipo} mensaje={aviso.mensaje} testID="aviso-reporte-admin" /> : null}
+    <ZonaTeclado>
+      <ScrollView keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled" style={marco.pantallaSuperficie} contentContainerStyle={marco.contenido}>
+        {aviso ? <Aviso tipo={aviso.tipo} mensaje={aviso.mensaje} testID="aviso-reporte-admin" /> : null}
 
-      <View style={styles.cabecera}>
-        <View style={styles.cabeceraIcono}>
-          <Icono nombre="reportar" tamano={tamanoIcono.l} color={colores.errorTexto} />
-        </View>
-        <View style={styles.cabeceraTexto}>
-          <Text style={styles.titulo} accessibilityRole="header">{reporte.motivoTexto}</Text>
-          <View style={styles.fila}>
-            <EtiquetaEstado tipo={estado.tipo} icono={estado.icono} texto={estado.texto} />
-            <EtiquetaEstado tipo="neutro" icono="calendario" texto={fechaCorta(reporte.fecha)} />
+        <View style={styles.cabecera}>
+          <View style={styles.cabeceraIcono}>
+            <Icono nombre="reportar" tamano={tamanoIcono.l} color={colores.errorTexto} />
           </View>
-        </View>
-      </View>
-      {reporte.descripcion ? (
-        <View style={styles.cita}>
-          <Text style={styles.citaTexto}>“{reporte.descripcion}”</Text>
-          <Text style={styles.citaAutor}>Palabras del reportante</Text>
-        </View>
-      ) : null}
-
-      <Seccion icono="documento" titulo="Contenido reportado">
-        {!contenido ? <Text style={styles.dato}>El contenido ya no existe.</Text> : null}
-        {contenido && contenido.tipo === 'PRODUCTO' ? (
-          <View style={styles.filaContenido} testID="contenido-producto">
-            <FotoConRespaldo
-              uri={contenido.miniaturaUrl} style={styles.foto} accessibilityLabel={`Foto de ${contenido.nombre}`} testID="foto-reporte"
-              respaldo={<View style={[styles.foto, styles.sinFoto]} testID="foto-reporte-respaldo"><Icono nombre="producto" tamano={tamanoIcono.xl} color={colores.textoSecundario} /></View>}
-            />
-            <View style={styles.flexible}>
-              <Text style={styles.datoFuerte}>{contenido.nombre}</Text>
-              <Text style={styles.dato}>{formatoPesos(contenido.precio)} por {contenido.unidad}</Text>
-              <Text style={styles.dato}>{contenido.municipio}, publicación {contenido.estado.toLowerCase()}</Text>
-              {contenido.descripcion ? <Text style={styles.dato}>{contenido.descripcion}</Text> : null}
+          <View style={styles.cabeceraTexto}>
+            <Text style={styles.titulo} accessibilityRole="header">{reporte.motivoTexto}</Text>
+            <View style={styles.fila}>
+              <EtiquetaEstado tipo={estado.tipo} icono={estado.icono} texto={estado.texto} />
+              <EtiquetaEstado tipo="neutro" icono="calendario" texto={fechaCorta(reporte.fecha)} />
             </View>
           </View>
-        ) : null}
-        {contenido && contenido.tipo === 'CALIFICACION' ? (
-          <View style={styles.bloque}>
-            <Estrellas promedio={contenido.puntuacion} />
-            <Text style={styles.dato}>“{contenido.comentario || '(sin texto)'}”{contenido.oculta ? ', oculto' : ''}</Text>
+        </View>
+        {reporte.descripcion ? (
+          <View style={styles.cita}>
+            <Text style={styles.citaTexto}>“{reporte.descripcion}”</Text>
+            <Text style={styles.citaAutor}>Palabras del reportante</Text>
           </View>
         ) : null}
-        {contenido && contenido.tipo === 'PEDIDO' ? (
-          <Text style={styles.dato}>Pedido N.º {contenido.id.slice(0, 8).toUpperCase()}, {contenido.estado.toLowerCase()}, {formatoPesos(contenido.total)}{contenido.motivoCancelacion ? `. ${contenido.motivoCancelacion}` : ''}</Text>
-        ) : null}
-      </Seccion>
 
-      <View style={styles.personas}>
-        {reportado ? (
-          <Seccion icono="perfil" titulo="Usuario reportado" nombre={`${reportado.nombres} ${reportado.apellidos}`}>
-            <Historial u={reportado} />
-            <BotonGrande titulo="Ver usuario" icono="siguiente" variante="secundario" compacto onPress={() => router.push(`/administrador/usuario/${reportado.id}`)} />
-          </Seccion>
-        ) : null}
-        <Seccion icono="reportar" titulo="Reportante" nombre={`${reportante.nombres} ${reportante.apellidos}`}>
-          <Text style={styles.dato}>Reportes hechos: {reportante.historial.reportesHechos}</Text>
-          <Text style={styles.dato}>Malintencionados: {reportante.historial.reportesMalintencionados}</Text>
-        </Seccion>
-      </View>
-
-      {abierto ? (
-        <View style={styles.decision}>
-          <Text style={styles.decisionTitulo} accessibilityRole="header">Decisión</Text>
-          <Opciones opciones={d.decisionesPosibles.map((x) => ({ valor: x, ...DECISIONES[x] }))} valor={decision} onCambiar={setDecision} error={errores.decision} />
-          {decision === 'DESESTIMAR' ? (
-            <Opciones etiqueta="¿El reporte fue malintencionado?" opciones={[{ valor: 'no', texto: 'No' }, { valor: 'si', texto: 'Sí, advertir al reportante' }]} valor={malintencionado} onCambiar={setMalintencionado} />
+        <Seccion icono="documento" titulo="Contenido reportado">
+          {!contenido ? <Text style={styles.dato}>El contenido ya no existe.</Text> : null}
+          {contenido && contenido.tipo === 'PRODUCTO' ? (
+            <View style={styles.filaContenido} testID="contenido-producto">
+              <FotoConRespaldo
+                uri={contenido.miniaturaUrl} style={styles.foto} accessibilityLabel={`Foto de ${contenido.nombre}`} testID="foto-reporte"
+                respaldo={<View style={[styles.foto, styles.sinFoto]} testID="foto-reporte-respaldo"><Icono nombre="producto" tamano={tamanoIcono.xl} color={colores.textoSecundario} /></View>}
+              />
+              <OrigenPortada origen={contenido.origenFoto} />
+              <View style={styles.flexible}>
+                <Text style={styles.datoFuerte}>{contenido.nombre}</Text>
+                <Text style={styles.dato}>{formatoPesos(contenido.precio)} por {contenido.unidad}</Text>
+                <Text style={styles.dato}>{contenido.municipio}, publicación {contenido.estado.toLowerCase()}</Text>
+                {contenido.descripcion ? <Text style={styles.dato}>{contenido.descripcion}</Text> : null}
+              </View>
+            </View>
           ) : null}
-          <CampoTexto etiqueta="Explicación para los usuarios" value={resolucion} onChangeText={setResolucion} error={errores.resolucion} multiline maxLength={300} />
-          {confirmacion ? (
-            <Aviso mensaje={confirmacion} testID="confirmar-suspension">
-              <BotonGrande titulo="Confirmar suspensión" icono="suspender" variante="peligro" onPress={() => resolver(true)} deshabilitado={enviando} />
-              <BotonGrande titulo="Volver" variante="secundario" onPress={() => setConfirmacion(null)} />
-            </Aviso>
-          ) : (
-            <BotonGrande titulo={enviando ? 'Guardando…' : 'Registrar decisión'} icono="aceptar" onPress={() => resolver(false)} deshabilitado={enviando} />
-          )}
-        </View>
-      ) : (
-        <Seccion icono="aprobado" titulo="Resultado">
-          <Text style={styles.dato} testID="resultado-reporte">{textoResultado(reporte)}</Text>
+          {contenido && contenido.tipo === 'CALIFICACION' ? (
+            <View style={styles.bloque}>
+              <Estrellas promedio={contenido.puntuacion} />
+              <Text style={styles.dato}>“{contenido.comentario || '(sin texto)'}”{contenido.oculta ? ', oculto' : ''}</Text>
+            </View>
+          ) : null}
+          {contenido && contenido.tipo === 'PEDIDO' ? (
+            <Text style={styles.dato}>Pedido N.º {contenido.id.slice(0, 8).toUpperCase()}, {contenido.estado.toLowerCase()}, {formatoPesos(contenido.total)}{contenido.motivoCancelacion ? `. ${contenido.motivoCancelacion}` : ''}</Text>
+          ) : null}
         </Seccion>
-      )}
-    </ScrollView>
+
+        <View style={styles.personas}>
+          {reportado ? (
+            <Seccion icono="perfil" titulo="Usuario reportado" nombre={`${reportado.nombres} ${reportado.apellidos}`}>
+              <Historial u={reportado} />
+              <BotonGrande titulo="Ver usuario" icono="siguiente" variante="secundario" compacto onPress={() => router.push(`/administrador/usuario/${reportado.id}`)} />
+            </Seccion>
+          ) : null}
+          <Seccion icono="reportar" titulo="Reportante" nombre={`${reportante.nombres} ${reportante.apellidos}`}>
+            <Text style={styles.dato}>Reportes hechos: {reportante.historial.reportesHechos}</Text>
+            <Text style={styles.dato}>Malintencionados: {reportante.historial.reportesMalintencionados}</Text>
+          </Seccion>
+        </View>
+
+        {abierto ? (
+          <View style={styles.decision}>
+            <Text style={styles.decisionTitulo} accessibilityRole="header">Decisión</Text>
+            <Opciones opciones={d.decisionesPosibles.map((x) => ({ valor: x, ...DECISIONES[x] }))} valor={decision} onCambiar={setDecision} error={errores.decision} />
+            {decision === 'DESESTIMAR' ? (
+              <Opciones etiqueta="¿El reporte fue malintencionado?" opciones={[{ valor: 'no', texto: 'No' }, { valor: 'si', texto: 'Sí, advertir al reportante' }]} valor={malintencionado} onCambiar={setMalintencionado} />
+            ) : null}
+            <CampoTexto etiqueta="Explicación para los usuarios" value={resolucion} onChangeText={setResolucion} error={errores.resolucion} multiline maxLength={300} />
+            {confirmacion ? (
+              <Aviso mensaje={confirmacion} testID="confirmar-suspension">
+                <BotonGrande titulo="Confirmar suspensión" icono="suspender" variante="peligro" onPress={() => resolver(true)} deshabilitado={enviando} />
+                <BotonGrande titulo="Volver" variante="secundario" onPress={() => setConfirmacion(null)} />
+              </Aviso>
+            ) : (
+              <BotonGrande titulo={enviando ? 'Guardando…' : 'Registrar decisión'} icono="aceptar" onPress={() => resolver(false)} deshabilitado={enviando} />
+            )}
+          </View>
+        ) : (
+          <Seccion icono="aprobado" titulo="Resultado">
+            <Text style={styles.dato} testID="resultado-reporte">{textoResultado(reporte)}</Text>
+          </Seccion>
+        )}
+      </ScrollView>
+    </ZonaTeclado>
   );
 }
 

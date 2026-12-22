@@ -1,5 +1,59 @@
 # Cambios
 
+## Organización del repositorio y soporte para Linux · 2026-12-21
+
+- **Linux:** `demo/iniciar-agrotech.sh` y `demo/detener-agrotech.sh`. La detección de la red descarta los puentes de Docker,
+  las máquinas virtuales y los túneles, y reconoce las interfaces Wi-Fi `wl*`.
+- **Saltos de línea:** `.gitattributes` fija LF en todos los archivos de texto, salvo los scripts de Windows.
+- **Comprobación de la demostración:** la descarga del paquete de Expo respeta su plazo de 8 minutos. Antes se cortaba a los 5
+  en equipos con poca memoria.
+- **API independiente de la app:** `jimp-compact` pasa a ser dependencia de la API. Antes se tomaba de `app/node_modules`, y la
+  asistencia de portadas respondía 503 si solo estaba instalada la API.
+- **Documentación:** guía única del entorno para Linux y Windows. Se añaden las entregas académicas y la sustentación
+  (`01_Documentacion`) y los informes de pruebas (`03_Pruebas_del_Sistema`). Las capturas por fase pasan de `docs/` a
+  `01_Documentacion/08_Evidencias_por_fase`.
+
+## Estabilización local con Expo Go · AT-15-005
+
+- El teclado ajusta formularios y chat en Android e iOS sin duplicar la zona de ajuste.
+- La publicación y la foto de perfil usan archivos locales en el multipart. Las fotos ausentes no se confunden con falta de señal.
+- La demo guarda usuarios, pedidos y fotografías al detenerla. Conserva el modo temporal.
+
+## Documentación de la sustentación · 2026-12-15 (AT-15-003)
+
+Solo documentación; el producto no cambia.
+
+- **Nuevos documentos:**
+  - `docs/MANUAL_TECNICO.md`: arquitectura, backend, app, base de datos, seguridad, pruebas, arranque, limitaciones de
+    Expo Go y estado del despliegue;
+  - `docs/MANUAL_USUARIO.md`: uso por rol.
+- **README:** nueva sección «Estado a 15 de diciembre de 2026». Aclara que hay un entorno local con Expo Go, que no hay
+  producción, que la nube y el APK están aplazados y que el piloto externo no se ha realizado.
+- **Documentos académicos** en `01_Documentacion/`:
+  - Entregas 1 a 5 en APA 7;
+  - documento de sustentación y presentación.
+
+## Demostración con Expo Go · 2026-12-15 (AT-15-002)
+
+- **App (solo dentro de Expo Go; el APK no cambia):**
+  - modo explícito (`src/entorno/modo.js`);
+  - base local en memoria (sin archivo ni datos sin cifrar) y retirada del atajo `EXPO_PUBLIC_BASE_SIN_CIFRAR_DEV`;
+  - avisos del tiempo real como notificaciones locales, sin push remoto;
+  - retorno del pago por `exp://<IP>:8081/--/consumidor/pago`.
+- **Entorno:**
+  - `revision/iniciar.js --expo-go` detecta la IP privada en cada arranque;
+  - la API y el simulador escuchan solo en esa IP y PostgreSQL solo en 127.0.0.1;
+  - Expo arranca con el código QR;
+  - `--comprobar` verifica todo desde la red.
+- **Scripts:** `demo/Iniciar-AgroTech.ps1` y `demo/Detener-AgroTech.ps1`. Guía: `docs/demo/DEMO_EXPO_GO.md`.
+- **Errores:** ERR-56 a ERR-61. Cerrar la ventana ya no deja la base encendida, y el siguiente arranque retira los restos.
+- **Verificación:**
+  - Expo Go en la red: 21/21;
+  - app 293/293 y API 204/204 + 206/206;
+  - E2E 67/67;
+  - lint sin errores;
+  - prueba en el teléfono del director.
+
 ## [1.1.1] · 2026-11-16 · Corrección de «No hay conexión con el servidor»
 
 **Causas encontradas y corregidas**

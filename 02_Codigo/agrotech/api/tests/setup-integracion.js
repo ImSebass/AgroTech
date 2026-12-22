@@ -6,7 +6,9 @@
 //   la de producción en la nube), solo se aceptan servidores locales y bases cuyo nombre indique que son de pruebas.
 const path = require('node:path');
 
-require('dotenv').config({ path: path.resolve(__dirname, '../.env'), quiet: true });
+if (!process.env.DATABASE_URL_TEST && process.env.AGROTECH_REVISION_LOCAL !== '1') {
+  require('dotenv').config({ path: path.resolve(__dirname, '../.env'), quiet: true });
+}
 
 const GUIA = 'Prepárela según docs/pruebas/BD_PRUEBAS_AISLADA.md; en la CI la define el servicio postgis de ci.yml.';
 const url = process.env.DATABASE_URL_TEST;

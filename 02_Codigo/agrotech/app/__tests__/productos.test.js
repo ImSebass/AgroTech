@@ -29,21 +29,150 @@ const pulsar = (nombre) => fireEvent.press(screen.getByRole('button', { name: no
 const datosEnviados = (llamadas) => llamadas.filter((l) => l.clave === 'POST /productos').map((l) => JSON.parse(l.cuerpo.datos));
 
 async function llenarPublicacion() {
+  await pulsar('Subir foto propia');
   await fireEvent.press(await screen.findByRole('button', { name: 'Tomar foto' }));
   await waitFor(() => expect(screen.getByLabelText('Foto del producto')).toBeTruthy());
-  await fireEvent.press(screen.getByRole('radio', { name: 'Papa' }));
+  await fireEvent.changeText(screen.getByLabelText('Nombre del producto'), 'Papa');
+  await pulsar('Continuar');
+  await pulsar('Categoría');
+  await fireEvent.press(screen.getByRole('radio', { name: 'Tubérculos' }));
+  await pulsar('Unidad de venta');
+  await fireEvent.press(screen.getByRole('radio', { name: 'Bulto' }));
   await fireEvent.changeText(screen.getByLabelText('Cantidad disponible'), '20');
   await fireEvent.changeText(screen.getByLabelText('Precio por bulto'), '85000');
+  await pulsar('Ver vista previa');
 }
 
+const activarIA = async () => fireEvent.press(await screen.findByRole('switch', { name: 'Sugerir con IA' }));
+
 describe('CU-02 · Publicar producto (AGRO-6)', () => {
+  test('M05 y M07: se solicita solo al confirmar, se conserva el texto manual y se acepta la portada explícitamente', async () => {
+    const ayuda = { id: 's1', nombre: 'Tomate chonto', uri: 'data:image/jpeg;base64,abcd', origen: 'IA_SIMULADA' };
+    const app = await abrirComo(usuarioRosa, '/productor/publicar', {
+      'GET /asistencia/borrador': () => [200, { borrador: null }],
+      'POST /asistencia/imagen': () => [200, ayuda],
+      'POST /asistencia/texto': () => [200, { descripcion: 'Sugerida', categoria: 'HORTALIZAS', unidad: 'kg' }],
+      'PUT /asistencia/borrador': () => [200, { guardada: true }],
+    });
+    await activarIA();
+    const nombre = screen.getByLabelText('Nombre del producto');
+    await fireEvent.changeText(nombre, 'Tomate');
+    await fireEvent.changeText(nombre, 'Tomate chonto');
+    await fireEvent.changeText(screen.getByLabelText('Descripción (opcional)'), 'Mi descripción');
+    expect(app.llamadas.filter((l) => l.clave.startsWith('POST /asistencia'))).toHaveLength(0);
+    await fireEvent(nombre, 'blur');
+    await fireEvent(nombre, 'submitEditing');
+    expect(app.llamadas.filter((l) => l.clave.startsWith('POST /asistencia'))).toHaveLength(0);
+    await pulsar('Sugerir datos');
+    await pulsar('Generar imagen');
+    expect(await screen.findByTestId('origen-portada')).toHaveTextContent(/IA simulada/);
+    expect(screen.getByLabelText('Descripción (opcional)').props.value).toBe('Mi descripción');
+    expect(app.llamadas.filter((l) => l.clave === 'POST /asistencia/imagen')).toHaveLength(1);
+    await pulsar('Continuar');
+    expect(await screen.findByTestId('error-publicar')).toHaveTextContent(/Apruebe o descarte/);
+    await pulsar('Usar imagen');
+    expect(await screen.findByText('Imagen aprobada')).toBeTruthy();
+    expect(app.llamadas.filter((l) => l.clave === 'PUT /asistencia/borrador').map((l) => l.cuerpo.portada)).toEqual(['s1']);
+    await pulsar('Subir foto propia');
+    await pulsar('Tomar foto');
+    expect(await screen.findByLabelText('Foto del producto')).toBeTruthy();
+    expect(screen.queryByTestId('origen-portada')).toBeNull();
+  });
+
+  test('M05: una respuesta tardía del nombre anterior respeta la foto propia', async () => {
+    let responder;
+    const circuito = new Promise((resolve) => { responder = resolve; });
+    const app = await abrirComo(usuarioRosa, '/productor/publicar', {
+      'POST /asistencia/imagen': () => circuito,
+      'POST /asistencia/texto': () => [200, { ambiguo: true }],
+    });
+    await activarIA();
+    const nombre = screen.getByLabelText('Nombre del producto');
+    await fireEvent.changeText(nombre, 'Tomate chonto');
+    await pulsar('Generar imagen');
+    expect(await screen.findByLabelText('Generando imagen')).toBeTruthy();
+    await fireEvent.changeText(nombre, 'Tomate cherry');
+    await pulsar('Subir foto propia');
+    await pulsar('Tomar foto');
+    expect(await screen.findByLabelText('Foto del producto')).toBeTruthy();
+    await act(async () => responder([200, { id: 'anterior', uri: 'data:image/jpeg;base64,abcd', origen: 'IA_SIMULADA' }]));
+    expect(screen.getByLabelText('Foto del producto')).toBeTruthy();
+    expect(screen.queryByTestId('origen-portada')).toBeNull();
+    expect(app.llamadas.filter((l) => l.clave === 'POST /asistencia/imagen')).toHaveLength(1);
+    expect(screen.getByLabelText('Nombre del producto').props.value).toBe('Tomate cherry');
+  });
+
+  test('M10: texto tardío respeta una edición manual, aunque la imagen falle', async () => {
+    let resolverTexto;
+    const textoEnCurso = new Promise((resolve) => { resolverTexto = resolve; });
+    const app = await abrirComo(usuarioRosa, '/productor/publicar', {
+      'POST /asistencia/texto': () => textoEnCurso,
+      'POST /asistencia/imagen': () => [429, { error: { codigo: 'IA_CUOTA_PROVEEDOR', mensaje: 'Cuota agotada.' } }],
+    });
+    await activarIA();
+    await fireEvent.changeText(screen.getByLabelText('Nombre del producto'), 'Tomate chonto');
+    await pulsar('Sugerir datos');
+    await pulsar('Generar imagen');
+    expect(await screen.findByTestId('error-ia-imagen')).toHaveTextContent(/Cuota agotada/);
+    await fireEvent.changeText(screen.getByLabelText('Descripción (opcional)'), 'Mi descripción');
+    await act(async () => resolverTexto([200, { estado: 'reconocido', fuente: 'local', descripcion: 'De pulpa jugosa.', categoria: 'HORTALIZAS', unidad: 'kg' }]));
+    expect(screen.getByLabelText('Descripción (opcional)').props.value).toBe('Mi descripción');
+    await pulsar('Subir foto propia');
+    await pulsar('Tomar foto');
+    await pulsar('Continuar');
+    expect(screen.getByRole('button', { name: 'Categoría' }).props.accessibilityValue.text).toBe('Hortalizas');
+    expect(screen.getByRole('button', { name: 'Unidad de venta' }).props.accessibilityValue.text).toBe('Kilogramo (kg)');
+    expect(app.llamadas.filter((l) => l.clave.startsWith('POST /asistencia/'))).toHaveLength(2);
+  });
+
+  test('M10: conserva un borrador manual y su foto, con entrada decimal mediante punto', async () => {
+    const app = await abrirComo(usuarioRosa, '/productor/publicar', {});
+    await llenarPublicacion();
+    await pulsar('Editar datos');
+    await fireEvent.changeText(screen.getByLabelText('Cantidad disponible'), '2.55');
+    await pulsar('Ver vista previa');
+    expect(screen.getByText('2,55 bulto disponibles')).toBeTruthy();
+    await pulsar('Atrás');
+    await pulsar('Atrás');
+    await pulsar('Atrás');
+    await pulsar('Conservar borrador');
+    await waitFor(() => expect(app.getPathname()).toBe('/productor'));
+    await act(async () => router.push('/productor/publicar'));
+    const campo = await screen.findByLabelText('Nombre del producto');
+    await waitFor(() => expect(campo.props.value).toBe('Papa'));
+    expect(await screen.findByLabelText('Foto del producto')).toBeTruthy();
+    await pulsar('Continuar');
+    expect(screen.getByLabelText('Cantidad disponible').props.value).toBe('2.55');
+    expect(screen.getByLabelText('Precio por bulto').props.value).toBe('$ 85.000');
+    expect(app.llamadas.filter((l) => l.clave.startsWith('POST /asistencia/'))).toHaveLength(0);
+  });
+
+  test('M10: una respuesta de texto inválida deja la portada de IA lista para aprobar', async () => {
+    await abrirComo(usuarioRosa, '/productor/publicar', {
+      'POST /asistencia/texto': () => [503, { error: { codigo: 'IA_RESPUESTA_INVALIDA', mensaje: 'La sugerencia recibida no es válida.' } }],
+      'POST /asistencia/imagen': () => [200, {
+        id: 's2', nombre: 'Tomate chonto', origen: 'IA', uri: 'data:image/jpeg;base64,abcd',
+      }],
+      'PUT /asistencia/borrador': () => [200, { guardada: true }],
+    });
+    await activarIA();
+    await fireEvent.changeText(screen.getByLabelText('Nombre del producto'), 'Tomate chonto');
+    await pulsar('Generar imagen');
+    await pulsar('Sugerir datos');
+    expect(await screen.findByTestId('error-ia-texto')).toHaveTextContent(/no es válida/);
+    expect(screen.getByTestId('origen-portada')).toHaveTextContent('Imagen generada con IA');
+    await pulsar('Usar imagen');
+    expect(await screen.findByText('Imagen aprobada')).toBeTruthy();
+  });
+
   test('CP-03: con foto y datos publica y lleva a "Mis productos" con el aviso', async () => {
     const app = await abrirComo(usuarioRosa, '/productor/publicar', {
       'POST /productos': () => [201, { producto: productoApi({ id: ID_FIJO, nombre: 'Papa' }) }],
       'GET /productos/mios': () => [200, { productos: [productoApi({ id: ID_FIJO, nombre: 'Papa' })] }],
     });
     await llenarPublicacion();
-    await pulsar('Publicar');
+    expect(screen.getByTestId('vista-previa-precio')).toHaveTextContent('$ 85.000 / bulto');
+    await pulsar('Publicar producto');
 
     await waitFor(() => expect(app.getPathname()).toBe('/productor/productos'));
     expect(await screen.findByTestId('aviso-publicado')).toHaveTextContent(/"Papa" quedó publicado/);
@@ -56,9 +185,8 @@ describe('CU-02 · Publicar producto (AGRO-6)', () => {
 
   test('A2: sin foto no envía nada', async () => {
     const app = await abrirComo(usuarioRosa, '/productor/publicar', {});
-    await fireEvent.press(await screen.findByRole('radio', { name: 'Papa' }));
-    await fireEvent.changeText(screen.getByLabelText('Precio por bulto'), '85000');
-    await pulsar('Publicar');
+    await fireEvent.changeText(await screen.findByLabelText('Nombre del producto'), 'Papa');
+    await pulsar('Continuar');
     expect(screen.getByText('Tome o elija una foto del producto.')).toBeTruthy();
     expect(datosEnviados(app.llamadas)).toHaveLength(0);
   });
@@ -70,7 +198,7 @@ describe('CU-02 · Publicar producto (AGRO-6)', () => {
       'GET /productos/mios': () => [200, { productos: [productoApi({ id: ID_FIJO })] }],
     });
     await llenarPublicacion();
-    await pulsar('Publicar');
+    await pulsar('Publicar producto');
     await waitFor(() => expect(app.getPathname()).toBe('/productor/productos'));
     expect(await screen.findByTestId('aviso-en-cola')).toHaveTextContent(/guardado en el teléfono/);
 
@@ -117,9 +245,11 @@ describe('CU-03 · Catálogo con filtros (AGRO-7)', () => {
     expect(await screen.findByText('Papa pastusa')).toBeTruthy();
     expect(screen.getByText('2 productos')).toBeTruthy();
 
-    await pulsar('Filtro Municipio');
-    await fireEvent.changeText(screen.getByLabelText('Buscar en Municipio'), 'oca');
-    await pulsar('Ocaña');
+    await pulsar('Filtros');
+    await pulsar('Elegir municipio');
+    await fireEvent.changeText(screen.getByLabelText('Buscar municipio'), 'oca');
+    await fireEvent.press(await screen.findByRole('radio', { name: 'Ocaña' }));
+    await pulsar('Aplicar filtros');
     expect(await screen.findByTestId('catalogo-vacio')).toHaveTextContent(/No hay productos con esos filtros/);
     expect(app.llamadas.map((l) => l.clave)).toContain('GET /productos?municipio=Oca%C3%B1a&pagina=1&tamano=20');
 
@@ -134,13 +264,14 @@ describe('CU-03 · Catálogo con filtros (AGRO-7)', () => {
       'GET /productos?categoria=FRUTAS&precioMin=1000&precioMax=5000&pagina=1&tamano=20': () => [200, vacio],
     });
     await screen.findByText('Papa pastusa');
-    await pulsar('Filtro Categoría');
-    await pulsar('Frutas');
+    await pulsar('Filtros');
+    await fireEvent.press(await screen.findByRole('radio', { name: 'Frutas' }));
+    await pulsar('Aplicar filtros');
     await waitFor(() => expect(app.llamadas.map((l) => l.clave)).toContain('GET /productos?categoria=FRUTAS&pagina=1&tamano=20'));
-    await pulsar('Filtro Precio');
+    await pulsar(/^Filtros,/);
     await fireEvent.changeText(screen.getByLabelText('Desde ($)'), '1000');
     await fireEvent.changeText(screen.getByLabelText('Hasta ($)'), '5000');
-    await pulsar('Aplicar');
+    await pulsar('Aplicar filtros');
     await waitFor(() => expect(app.llamadas.map((l) => l.clave)).toContain('GET /productos?categoria=FRUTAS&precioMin=1000&precioMax=5000&pagina=1&tamano=20'));
   });
 

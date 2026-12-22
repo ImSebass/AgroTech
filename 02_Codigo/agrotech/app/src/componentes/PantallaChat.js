@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import * as Crypto from 'expo-crypto';
 import { Aviso } from './Aviso';
@@ -12,6 +12,7 @@ import { useSincronizacion } from '../sync/SincronizacionContext';
 import { useTiempoReal } from '../tiempoReal/TiempoRealContext';
 import { mensajeDeError } from '../validacion/cuenta';
 import { Icono } from './Icono';
+import { MarcoChat } from './MarcoChat';
 import { colores, elevacion, espacio, grosor, medida, movimiento, radio, tamanoIcono, tipo, toque } from '../tema/tema';
 
 export const MAX_CARACTERES = 500;
@@ -51,7 +52,13 @@ export function PantallaChat({ idPedido }) {
   const [error, setError] = useState(null);
   const [borrador, setBorrador] = useState('');
   const scroll = useRef(null);
+  const entrada = useRef(null);
+  const recuperarFoco = useRef(false);
+  const sigueAlFinal = useRef(true);
   const enFoco = useRef(false);
+  const irAlFinal = () => {
+    if (sigueAlFinal.current) scroll.current?.scrollToEnd({ animated: false });
+  };
 
   const marcarLeidos = useCallback(() => { api.marcarLeidos(idPedido).catch(() => {}); }, [idPedido]);
 
@@ -106,22 +113,26 @@ export function PantallaChat({ idPedido }) {
   async function enviar() {
     const contenido = borrador.trim();
     if (!contenido || contenido.length > MAX_CARACTERES) return;
+    if (recuperarFoco.current) entrada.current?.focus();
     const mensaje = { id: Crypto.randomUUID(), contenido };
     setBorrador('');
     const aCola = async () => {
       await sync.mensajeDespues(idPedido, mensaje);
       setOps(await operaciones());
     };
-    if (!enLinea) return aCola();
     try {
+      if (!enLinea) return await aCola();
       const r = await api.enviarMensaje(idPedido, mensaje);
       setServidor((lista) => (lista.some((m) => m.id === r.mensaje.id) ? lista : [...lista, r.mensaje]));
       guardarMensajes([r.mensaje]).catch(() => {});
     } catch (err) {
-      if (err.codigo === 'SIN_CONEXION') return aCola();
-      if (err.codigo === 'CHAT_CERRADO') setAbierto(false);
-      setError(mensajeDeError(err));
-      setBorrador(contenido);
+      let fallo = err;
+      if (enLinea && err.codigo === 'SIN_CONEXION') {
+        try { return await aCola(); } catch (errCola) { fallo = errCola; }
+      }
+      if (fallo.codigo === 'CHAT_CERRADO') setAbierto(false);
+      setError(mensajeDeError(fallo));
+      setBorrador((actual) => actual || contenido);
     }
     return undefined;
   }
@@ -135,14 +146,20 @@ export function PantallaChat({ idPedido }) {
   const puedeEnviar = borrador.trim().length > 0 && restantes >= 0;
 
   return (
-    <KeyboardAvoidingView style={styles.pantalla} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <MarcoChat>
       {desdeCache ? <View style={styles.franja}><AvisoSinSenal detalle="Lo que escriba se enviará al volver la señal." /></View> : null}
       {error ? <View style={styles.franja}><Aviso mensaje={error} testID="error-chat" /></View> : null}
       <ScrollView
         ref={scroll}
         style={styles.lista}
         contentContainerStyle={styles.listaContenido}
-        onContentSizeChange={() => scroll.current && scroll.current.scrollToEnd({ animated: false })}
+        keyboardShouldPersistTaps="handled"
+        scrollEventThrottle={16}
+        onScroll={({ nativeEvent: { contentSize, contentOffset, layoutMeasurement } }) => {
+          sigueAlFinal.current = contentSize.height - contentOffset.y - layoutMeasurement.height <= toque.minimo;
+        }}
+        onLayout={irAlFinal}
+        onContentSizeChange={irAlFinal}
         accessibilityLabel={`Conversación con ${contraparte}`}
       >
         <View style={styles.privacidad}>
@@ -157,12 +174,15 @@ export function PantallaChat({ idPedido }) {
         <View style={styles.redactar}>
           <View style={styles.campoCaja}>
             <TextInput
+              ref={entrada}
               accessibilityLabel="Escriba un mensaje"
               value={borrador}
               onChangeText={setBorrador}
               placeholder="Escriba un mensaje"
               placeholderTextColor={colores.textoSecundario}
               multiline
+              scrollEnabled
+              submitBehavior="newline"
               style={styles.campo}
             />
             {restantes < 100 ? <Text style={[styles.contador, restantes < 0 && styles.contadorError]}>{restantes < 0 ? `Sobran ${-restantes} caracteres` : `Quedan ${restantes}`}</Text> : null}
@@ -172,6 +192,7 @@ export function PantallaChat({ idPedido }) {
             accessibilityLabel="Enviar"
             accessibilityState={{ disabled: !puedeEnviar }}
             disabled={!puedeEnviar}
+            onPressIn={() => { recuperarFoco.current = !!entrada.current?.isFocused(); }}
             onPress={enviar}
             style={({ pressed }) => [styles.enviar, !puedeEnviar && styles.enviarInactivo, pressed && styles.presionado]}
           >
@@ -184,7 +205,7 @@ export function PantallaChat({ idPedido }) {
           <Text style={styles.cerradoTexto}>El pedido terminó: el chat quedó en solo lectura.</Text>
         </View>
       )}
-    </KeyboardAvoidingView>
+    </MarcoChat>
   );
 }
 
@@ -215,7 +236,6 @@ function Burbuja({ mensaje: m, propio, contraparte }) {
 }
 
 const styles = StyleSheet.create({
-  pantalla: { flex: 1, backgroundColor: colores.superficie },
   centro: { flex: 1, justifyContent: 'center', backgroundColor: colores.fondo },
   franja: { paddingHorizontal: espacio.m, paddingTop: espacio.s },
   lista: { flex: 1 },
@@ -244,7 +264,7 @@ const styles = StyleSheet.create({
   },
   campoCaja: { flex: 1, minWidth: 0 },
   campo: {
-    ...tipo.cuerpo, minHeight: toque.boton, maxHeight: medida.entradaChatMax, borderWidth: grosor.control, borderColor: colores.borde,
+    ...tipo.cuerpo, minHeight: toque.boton, maxHeight: medida.entradaChatMax, textAlignVertical: 'top', borderWidth: grosor.control, borderColor: colores.borde,
     borderRadius: radio.control, paddingHorizontal: espacio.m, paddingVertical: espacio.s, backgroundColor: colores.fondo,
   },
   contador: { ...tipo.pequeno, marginTop: espacio.xxs },

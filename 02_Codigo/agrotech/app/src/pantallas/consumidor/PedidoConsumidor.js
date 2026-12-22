@@ -1,7 +1,10 @@
+import { ZonaTeclado } from '../../componentes/ZonaTeclado';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect, useLocalSearchParams } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
+import * as Linking from 'expo-linking';
+import { esExpoGo } from '../../entorno/modo';
 import { BotonGrande } from '../../componentes/BotonGrande';
 import { Aviso } from '../../componentes/Aviso';
 import { DetallePedido } from '../../componentes/DetallePedido';
@@ -24,7 +27,10 @@ import {
 } from '../../pagos/resultadoPago';
 
 // Debe coincidir con WOMPI_RETORNO_APP del backend (/pagos/retorno redirige aquí) y con src/app/consumidor/pago.js.
-const RETORNO_PAGO = 'agrotech://consumidor/pago';
+// AT-15-002: en Expo Go no existe el esquema agrotech://; el retorno es exp://<IP>:8081/--/consumidor/pago, que el arranque
+// de la demostración configura igual en la API. En el APK no cambia nada.
+const RETORNO_APP = 'agrotech://consumidor/pago';
+const retornoPago = () => (esExpoGo() ? Linking.createURL('consumidor/pago') : RETORNO_APP);
 // Estados del pago que ya no cambian solos: con ellos el aviso deja de decir «pendiente» (ERR-46).
 const PAGO_FINAL = ['APROBADO', 'RECHAZADO', 'ANULADO'];
 const AVISO_PENDIENTE = resultadoDeVerificacion({ estadoPago: 'PENDIENTE' }).mensaje;
@@ -115,7 +121,7 @@ export default function PedidoConsumidor() {
     try {
       const { urlCheckout } = await api.iniciarPago(id);
       await recordarPagoEnCurso(id).catch(() => {});
-      const res = await WebBrowser.openAuthSessionAsync(urlCheckout, RETORNO_PAGO);
+      const res = await WebBrowser.openAuthSessionAsync(urlCheckout, retornoPago());
       await verificar(res && res.type === 'success' ? idTransaccionDeRetorno(res.url) : null);
     } catch (err) {
       setAviso({ tipo: 'error', mensaje: mensajeDeError(err) });
@@ -164,65 +170,67 @@ export default function PedidoConsumidor() {
   const puedePagar = pedido.estado === 'PENDIENTE' && pedido.metodoPago === 'EN_LINEA' && ['PENDIENTE', 'RECHAZADO'].includes(pedido.estadoPago);
 
   return (
-    <ScrollView style={styles.pantalla} contentContainerStyle={styles.contenido} refreshControl={<RefreshControl refreshing={false} onRefresh={cargar} />}>
-      {desdeCache ? <AvisoSinSenal detalle="El pago en línea necesita conexión." /> : null}
-      {aviso ? <Aviso tipo={aviso.tipo} mensaje={aviso.mensaje} testID="aviso-pedido" /> : null}
-      {puedePagar ? (
-        <View style={[styles.pago, pedido.estadoPago === 'RECHAZADO' && styles.pagoRechazado]} testID="tarjeta-pago">
-          <View style={styles.pagoCabecera}>
-            <View style={styles.pagoIcono}>
-              <Icono nombre={pedido.estadoPago === 'RECHAZADO' ? 'rechazado' : 'tarjeta'} tamano={tamanoIcono.l} color={colores.texto} />
+    <ZonaTeclado>
+      <ScrollView keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled" style={styles.pantalla} contentContainerStyle={styles.contenido} refreshControl={<RefreshControl refreshing={false} onRefresh={cargar} />}>
+        {desdeCache ? <AvisoSinSenal detalle="El pago en línea necesita conexión." /> : null}
+        {aviso ? <Aviso tipo={aviso.tipo} mensaje={aviso.mensaje} testID="aviso-pedido" /> : null}
+        {puedePagar ? (
+          <View style={[styles.pago, pedido.estadoPago === 'RECHAZADO' && styles.pagoRechazado]} testID="tarjeta-pago">
+            <View style={styles.pagoCabecera}>
+              <View style={styles.pagoIcono}>
+                <Icono nombre={pedido.estadoPago === 'RECHAZADO' ? 'rechazado' : 'tarjeta'} tamano={tamanoIcono.l} color={colores.texto} />
+              </View>
+              <View style={styles.pagoCabeceraTexto}>
+                <Text style={styles.pagoTitulo} accessibilityRole="header">
+                  {pedido.estadoPago === 'RECHAZADO' ? 'El pago no pasó' : 'Falta pagar este pedido'}
+                </Text>
+                <Precio valor={pedido.total} />
+              </View>
             </View>
-            <View style={styles.pagoCabeceraTexto}>
-              <Text style={styles.pagoTitulo} accessibilityRole="header">
-                {pedido.estadoPago === 'RECHAZADO' ? 'El pago no pasó' : 'Falta pagar este pedido'}
-              </Text>
-              <Precio valor={pedido.total} />
+            <View style={styles.pagoSeguro}>
+              <Icono nombre="seguro" tamano={tamanoIcono.m} color={colores.primarioOscuro} />
+              <Text style={styles.pagoTexto}>Pagará en la página segura de Wompi con tarjeta, PSE, Nequi o Daviplata. AgroTech no ve los datos de su tarjeta.</Text>
             </View>
+            <BotonGrande
+              titulo={ocupado ? 'Abriendo…' : pedido.estadoPago === 'RECHAZADO' ? 'Intentar el pago de nuevo' : 'Pagar en línea'}
+              icono={pedido.estadoPago === 'RECHAZADO' ? 'reintentar' : 'candado'}
+              onPress={pagar}
+              deshabilitado={ocupado || !enLinea}
+            />
+            {/* Recuperación (p. ej. tras cerrar la app durante el pago): el backend consulta el estado en Wompi. */}
+            {pedido.estadoPago === 'PENDIENTE' && pedido.pago ? (
+              <BotonGrande titulo="Verificar pago" icono="reintentar" variante="secundario" onPress={() => verificarAhora(null)} deshabilitado={ocupado || !enLinea} />
+            ) : null}
+            {pedido.estadoPago === 'RECHAZADO' ? (
+              <BotonGrande titulo="Mejor pago contra entrega" icono="efectivo" variante="secundario" onPress={contraEntrega} deshabilitado={ocupado || !enLinea} />
+            ) : null}
           </View>
-          <View style={styles.pagoSeguro}>
-            <Icono nombre="seguro" tamano={tamanoIcono.m} color={colores.primarioOscuro} />
-            <Text style={styles.pagoTexto}>Pagará en la página segura de Wompi con tarjeta, PSE, Nequi o Daviplata. AgroTech no ve los datos de su tarjeta.</Text>
-          </View>
-          <BotonGrande
-            titulo={ocupado ? 'Abriendo…' : pedido.estadoPago === 'RECHAZADO' ? 'Intentar el pago de nuevo' : 'Pagar en línea'}
-            icono={pedido.estadoPago === 'RECHAZADO' ? 'reintentar' : 'candado'}
-            onPress={pagar}
-            deshabilitado={ocupado || !enLinea}
-          />
-          {/* Recuperación (p. ej. tras cerrar la app durante el pago): el backend consulta el estado en Wompi. */}
-          {pedido.estadoPago === 'PENDIENTE' && pedido.pago ? (
-            <BotonGrande titulo="Verificar pago" icono="reintentar" variante="secundario" onPress={() => verificarAhora(null)} deshabilitado={ocupado || !enLinea} />
-          ) : null}
-          {pedido.estadoPago === 'RECHAZADO' ? (
-            <BotonGrande titulo="Mejor pago contra entrega" icono="efectivo" variante="secundario" onPress={contraEntrega} deshabilitado={ocupado || !enLinea} />
-          ) : null}
-        </View>
-      ) : null}
-      {/* Pago aprobado: solo cuando el servidor lo dice (evento firmado de Wompi o consulta activa); la app no lo deduce. */}
-      {pedido.metodoPago === 'EN_LINEA' && pedido.estadoPago === 'APROBADO' ? (
-        <View style={[styles.pago, styles.pagoAprobado]} testID="tarjeta-pago-aprobado">
-          <View style={styles.pagoCabecera}>
-            <View style={styles.pagoIcono}>
-              <Icono nombre="aprobado" tamano={tamanoIcono.l} color={colores.primarioOscuro} />
+        ) : null}
+        {/* Pago aprobado: solo cuando el servidor lo dice (evento firmado de Wompi o consulta activa); la app no lo deduce. */}
+        {pedido.metodoPago === 'EN_LINEA' && pedido.estadoPago === 'APROBADO' ? (
+          <View style={[styles.pago, styles.pagoAprobado]} testID="tarjeta-pago-aprobado">
+            <View style={styles.pagoCabecera}>
+              <View style={styles.pagoIcono}>
+                <Icono nombre="aprobado" tamano={tamanoIcono.l} color={colores.primarioOscuro} />
+              </View>
+              <View style={styles.pagoCabeceraTexto}>
+                <Text style={styles.pagoTitulo} accessibilityRole="header">Pago en línea aprobado</Text>
+                <Precio valor={pedido.total} />
+              </View>
             </View>
-            <View style={styles.pagoCabeceraTexto}>
-              <Text style={styles.pagoTitulo} accessibilityRole="header">Pago en línea aprobado</Text>
-              <Precio valor={pedido.total} />
-            </View>
+            <Text style={styles.pagoTexto}>Wompi confirmó el pago en línea de este pedido.</Text>
           </View>
-          <Text style={styles.pagoTexto}>Wompi confirmó el pago en línea de este pedido.</Text>
-        </View>
-      ) : null}
-      {pedido.estado === 'ENTREGADO' ? <CalificarPedido pedido={pedido} enCola={calificacionEnCola} onCalificado={cargar} /> : null}
-      <BotonChat pedido={pedido} rol="CONSUMIDOR" contraparte={pedido.productor.nombre} />
-      <CancelarPedido
-        pedido={pedido} rol="CONSUMIDOR" enLinea={enLinea && !desdeCache}
-        onCancelado={(r) => { setPedido(r.pedido); setAviso({ tipo: 'exito', mensaje: r.reembolsoPendiente ? 'Pedido cancelado. La asociación le contactará para el reembolso del pago en línea.' : 'Pedido cancelado. Se avisó al productor.' }); }}
-      />
-      <DetallePedido pedido={pedido} contraparte={pedido.productor.nombre} />
-      <BotonReportar tipo="PEDIDO" id={pedido.id} titulo={`Pedido a ${pedido.productor.nombre}`} etiqueta="Reportar un problema con este pedido" />
-    </ScrollView>
+        ) : null}
+        {pedido.estado === 'ENTREGADO' ? <CalificarPedido pedido={pedido} enCola={calificacionEnCola} onCalificado={cargar} /> : null}
+        <BotonChat pedido={pedido} rol="CONSUMIDOR" contraparte={pedido.productor.nombre} />
+        <CancelarPedido
+          pedido={pedido} rol="CONSUMIDOR" enLinea={enLinea && !desdeCache}
+          onCancelado={(r) => { setPedido(r.pedido); setAviso({ tipo: 'exito', mensaje: r.reembolsoPendiente ? 'Pedido cancelado. La asociación le contactará para el reembolso del pago en línea.' : 'Pedido cancelado. Se avisó al productor.' }); }}
+        />
+        <DetallePedido pedido={pedido} contraparte={pedido.productor.nombre} />
+        <BotonReportar tipo="PEDIDO" id={pedido.id} titulo={`Pedido a ${pedido.productor.nombre}`} etiqueta="Reportar un problema con este pedido" />
+      </ScrollView>
+    </ZonaTeclado>
   );
 }
 

@@ -1,12 +1,17 @@
-# Texto normalizado a LF en el repositorio
+# Saltos de línea: LF en el repositorio y en disco, igual en Windows y en Linux
 * text=auto eol=lf
 
-# Scripts de Windows con CRLF
+# Scripts de Windows
 *.cmd text eol=crlf
 *.bat text eol=crlf
 *.ps1 text eol=crlf
 
-# Binarios
+# Documentos, imágenes, tipografías y paquetes: nunca se convierten
+*.docx binary
+*.pptx binary
+*.xlsx binary
+*.pdf binary
+*.zip binary
 *.png binary
 *.jpg binary
 *.jpeg binary
@@ -17,5 +22,3 @@
 *.otf binary
 *.woff binary
 *.woff2 binary
-*.pdf binary
-*.zip binary

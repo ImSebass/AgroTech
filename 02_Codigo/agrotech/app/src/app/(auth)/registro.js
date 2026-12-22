@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { CampoTexto } from '../../componentes/CampoTexto';
 import { BotonGrande } from '../../componentes/BotonGrande';
@@ -12,7 +12,7 @@ import { useConexion } from '../../hooks/useConexion';
 import { limpiarTelefono, mensajeDeError, validarRegistro } from '../../validacion/cuenta';
 import { Icono } from '../../componentes/Icono';
 import { TituloPantalla } from '../../componentes/TituloPantalla';
-import { marco } from '../../tema/pantalla';
+import { comportamientoTeclado, marco } from '../../tema/pantalla';
 import { colores, espacio, medida, radio, tamanoIcono, tipo, toque } from '../../tema/tema';
 
 const VERSION_AVISO = '1.0';
@@ -92,8 +92,8 @@ export default function Registro() {
   }
 
   return (
-    <KeyboardAvoidingView style={marco.pantalla} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ScrollView ref={scrollRef} contentContainerStyle={marco.formulario} keyboardShouldPersistTaps="handled">
+    <KeyboardAvoidingView style={marco.pantalla} behavior={comportamientoTeclado}>
+      <ScrollView ref={scrollRef} contentContainerStyle={marco.formulario} keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled">
         <TituloPantalla titulo="Sus datos" subtitulo="Los usamos para su cuenta y para comunicarlo con compradores o vendedores." pasos={{ actual: 2, total: 2 }} />
         <View style={styles.filaRol}>
           <Icono nombre={rol === ROLES.PRODUCTOR ? 'brote' : 'carrito'} tamano={tamanoIcono.m} color={colores.primarioOscuro} />

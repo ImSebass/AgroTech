@@ -9,6 +9,7 @@ import { olvidarPagoEnCurso, recordarPagoEnCurso } from '../src/pagos/resultadoP
 import { guardarMeta } from '../src/local/baseLocal';
 import * as Linking from 'expo-linking';
 import { reiniciarUrlInicialParaPruebas } from '../src/pagos/useRetornoPagoEnFrio';
+import { MODOS, forzarModoParaPruebas } from '../src/entorno/modo';
 
 const CLAVE_1 = 'aaaaaaaa-0000-4000-8000-000000000001';
 const CLAVE_2 = 'aaaaaaaa-0000-4000-8000-000000000002';
@@ -246,6 +247,26 @@ describe('CU-22 · Pago en línea con Wompi (AGRO-21)', () => {
     expect(app.llamadas.find((l) => l.clave === 'POST /pedidos/ped-1a2b3c4d/pago').cuerpo).toBeUndefined();
     // El id del enlace de retorno (agrotech://consumidor/pago?id=tx-1) solo viaja al backend para la consulta.
     expect(app.llamadas.find((l) => l.clave === 'POST /pagos/pedidos/ped-1a2b3c4d/verificar').cuerpo).toEqual({ idTransaccion: 'tx-1' });
+  });
+
+  test('AT-15-002: en Expo Go el pago vuelve por exp://<IP>:8081/--/consumidor/pago y el backend verifica la transacción', async () => {
+    forzarModoParaPruebas(MODOS.EXPO_GO);
+    const crearUrl = jest.spyOn(Linking, 'createURL').mockReturnValue('exp://192.168.1.20:8081/--/consumidor/pago');
+    try {
+      let estadoPago = 'PENDIENTE';
+      const app = await abrirComo(usuarioAndres, '/consumidor/pedido/ped-1a2b3c4d', {
+        'GET /pedidos/ped-1a2b3c4d': () => [200, { pedido: enLinea(estadoPago) }],
+        'POST /pedidos/ped-1a2b3c4d/pago': () => [201, { pago: { referencia: 'AGT-1' }, urlCheckout: 'http://192.168.1.20:4101/p/?reference=AGT-1' }],
+        'POST /pagos/pedidos/ped-1a2b3c4d/verificar': () => { estadoPago = 'APROBADO'; return verificado('APROBADO'); },
+      });
+      await pulsar('Pagar en línea');
+      expect(crearUrl).toHaveBeenCalledWith('consumidor/pago');
+      expect(WebBrowser.openAuthSessionAsync).toHaveBeenCalledWith('http://192.168.1.20:4101/p/?reference=AGT-1', 'exp://192.168.1.20:8081/--/consumidor/pago');
+      expect(await screen.findByText(/Pago aprobado/)).toBeTruthy();
+      expect(app.llamadas.find((l) => l.clave === 'POST /pagos/pedidos/ped-1a2b3c4d/verificar').cuerpo).toEqual({ idTransaccion: 'tx-1' });
+    } finally {
+      crearUrl.mockRestore();
+    }
   });
 
   test('AT-05-001: la app no decide con el enlace; si el backend dice rechazado, muestra rechazado', async () => {

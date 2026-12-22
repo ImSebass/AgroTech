@@ -50,10 +50,11 @@ bp('BP-091', async ({ page, api }) => {
   await publicar(api, rosa.token, { nombre: `Papa ${m}` });
   const andres = await crearCuenta(api);
   await entrar(page, andres.correo);
-  await expect(page.getByRole('button', { name: 'Filtro Categoría' })).toBeVisible({ timeout: 15_000 });
-  await page.getByRole('button', { name: 'Filtro Categoría' }).click();
+  await expect(page.getByRole('button', { name: 'Filtros', exact: true })).toBeVisible({ timeout: 15_000 });
+  await page.getByRole('button', { name: 'Filtros', exact: true }).click();
   await captura(page, 'hoja de categorias');
-  await page.getByRole('button', { name: 'Frutas', exact: true }).click();
+  await page.getByRole('radio', { name: 'Frutas', exact: true }).click();
+  await page.getByRole('button', { name: 'Aplicar filtros' }).click();
   await expect(page.getByRole('button', { name: new RegExp(`^Mora ${m}`) })).toBeVisible({ timeout: 15_000 });
   await expect(page.getByRole('button', { name: new RegExp(`^Papa ${m}`) })).toHaveCount(0);
   const frutas = (await json(await api.get('productos?categoria=FRUTAS&tamano=50', { headers: auth(andres.token) }))).productos.map((p) => p.nombre);

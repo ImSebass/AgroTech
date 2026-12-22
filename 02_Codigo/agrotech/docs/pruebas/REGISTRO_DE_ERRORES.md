@@ -74,6 +74,12 @@ Insumo del análisis de errores del plan de métricas y de la gestión de riesgo
 | ERR-52 | 14-dic | Revisión del driver de fotos (AT-11-001) | Con `FOTOS_DRIVER=s3` la foto de perfil fallaba siempre con 503 (el driver y la plantilla de AWS solo admitían `productos/`) | Media | Corregido en AT-11-001 (§5f) |
 | ERR-53 | 14-dic | Configuración de producción (AT-11-001) | Remitente de correo de serie y URL de `eas.json` en `agrotech.co`, un dominio que AgroTech no controla | Media | Corregido en AT-11-001 (§5f) |
 | ERR-54 | 14-dic | H-CLON-2 (AT-12-002 y AT-11-001) | En un equipo de 12 núcleos y 7,7 GB, `npm test` de la app en frío lanzaba 11 procesos de Jest: la memoria se agotaba y la primera prueba de 8 suites superaba los 30 s (39 fallos, 818 s) | Media (pruebas) | Corregido: `maxWorkers: 2` en la configuración de Jest de la app (284/284 en frío, 97 s) |
+| ERR-56 | 15-dic | Prueba física en Expo Go (director, AT-15-002) | En Expo Go no se podía iniciar sesión: «Esta compilación de la app no puede cifrar los datos del teléfono» | Alta (bloqueaba la demostración) | Corregido en AT-15-002 |
+| ERR-57 | 15-dic | Pruebas de la app (AT-15-002) | La regla del sistema de diseño encontró 7 emojis en los títulos de las notificaciones locales nuevas | Baja | Corregido en AT-15-002 |
+| ERR-58 | 15-dic | Comprobación de Expo Go en la red (AT-15-002) | «Pago aprobado en tiempo real» fallaba: la comprobación esperaba `APROBADO` y el evento lleva `APROBADA` | Baja (error de la comprobación) | Corregido en AT-15-002 |
+| ERR-59 | 15-dic | Revisión de la parada (AT-15-002) | `--detener` podía borrar la carpeta temporal de una demostración de Expo Go en marcha | Media | Corregido en AT-15-002 |
+| ERR-60 | 15-dic | Arranque por el director (AT-15-002) | `pwsh -File .\demo\Iniciar-AgroTech.ps1` no encontró el script si se ejecutaba fuera de la carpeta del producto | Baja (documentación) | Corregido en AT-15-002 |
+| ERR-61 | 15-dic | Parada por el director (AT-15-002) | Al cerrar la ventana quedaron el contenedor y la carpeta temporal, y el siguiente arranque fallaba con «Puertos ocupados: bd (5436)» | Media (bloqueaba el siguiente arranque) | Corregido en AT-15-002 |
 | ERR-55 | 14-dic | Revisión del alojamiento (AT-11-001) | Render Free bloquea la salida a los puertos SMTP 25, 465 y 587: el driver `smtp` no podría enviar los códigos de recuperación | Alta (producción) | Corregido: driver `resend` por la API HTTPS (puerto 443), con `CORREO_API_KEY` |
 
 ## 2. Detalle del error reportado: ERR-01 «No hay conexión con el servidor»
@@ -346,7 +352,7 @@ Verificación final del intento 2, sobre el código definitivo y después de `np
   no respondiera, porque comparaba dos listas vacías. Ahora exige que Docker responda antes y después. Se detectó al lanzar
   D2 con Docker Desktop apagado. Además, el recorrido automático prueba ahora también el pago pendiente.
 - **ERR-42:** en D2 la API de la revisión local terminaba al arrancar con «Cannot find module
-  'C:UsersjusecProyectos…aislar-red.cjs'». `NODE_OPTIONS` interpreta «\» como escape dentro de comillas. Las rutas de
+  'C:Users…aislar-red.cjs'». `NODE_OPTIONS` interpreta «\» como escape dentro de comillas. Las rutas de
   precarga van ahora con «/». Si el arranque falla, se muestra también el final del registro de la API (antes se borraba con
   la carpeta temporal y no se veía la causa).
 - **ERR-43:** en el recorrido interactivo (D3) se vieron dos problemas:
@@ -462,9 +468,30 @@ siguiente paquete:
   - En la ejecución E2E de AT-11-001 (67/67 sin reintentos) hubo 0 avisos `[base local] … se recarga`.
   - Se sigue contando en el teléfono físico (APK).
 
+## 5g. Demostración con Expo Go (AT-15-002, 15-dic)
+
+| ID | Causa raíz | Solución | Verificación |
+|---|---|---|---|
+| ERR-56 | La app decidía si corría en Expo Go con `Constants.executionEnvironment === 'storeClient'`. En el teléfono (SDK 58) ese valor no identificó Expo Go: la app siguió como el APK, intentó abrir la base cifrada con SQLCipher (que Expo Go no trae) y la bloqueó con fallo cerrado. Las pruebas no lo detectaron porque simulaban ese mismo valor | `app/src/entorno/modo.js` usa `isRunningInExpoGo()` del paquete `expo`, que comprueba el módulo nativo propio de Expo Go. Como `jest-expo` simula ese módulo, `jest.setup.js` lo fija a falso y las pruebas activan Expo Go con `global.__expoGo` | `expoGo.test.js`: el valor de `executionEnvironment` ya no basta. App 293/293. En el teléfono: «Ya entra» (director) |
+| ERR-57 | Los títulos de las notificaciones locales copiaban los del servidor, que llevan emojis | Títulos sin emojis | `estilo.test.js` en verde |
+| ERR-58 | El evento `pago_actualizado` lleva el estado del intento de pago (`APROBADA`), no el del pedido (`APROBADO`). La app no usa ese campo: solo recarga el pedido | La comprobación espera el valor del contrato real | `comprobar.json`: 21/21 |
+| ERR-59 | `--detener` solo miraba los puertos en 127.0.0.1, pero con Expo Go la API escucha en la IP privada | También comprueba la API, el simulador y Metro en las IP privadas | Parada ejecutada sin cambios ajenos |
+| ERR-60 | La guía mostraba una ruta relativa | La guía usa la ruta completa | Arranque del director |
+| ERR-61 | En Windows, cerrar la ventana llega a Node como SIGHUP, que `iniciar.js` no atendía: el proceso terminó sin limpiar | `iniciar.js` atiende SIGHUP con una limpieza rápida y síncrona. Además, el arranque retira los restos de una ejecución anterior (contenedor etiquetado y carpetas temporales), solo si no hay ninguna revisión viva en 127.0.0.1 ni en las IP privadas | Restos retirados con `--detener`; `comprobar.json` 21/21 con el código nuevo. El cierre de la ventana no se repitió de forma automática |
+
+## 5h. Estabilización con Expo Go (AT-15-005)
+
+| Código | Causa | Corrección |
+|---|---|---|
+| ERR-62 | El ajuste de teclado solo se activaba en iOS y faltaba en pantallas con formularios | Ajuste común y zona reutilizable en Android e iOS |
+| ERR-63 | La parte multipart con URI de React Native no era serializable por expo/fetch | File en móvil, Blob en web y diagnóstico de archivo ausente antes de la petición |
+| ERR-64 | La demo ponía PostgreSQL y fotos en almacenamiento efímero | Volumen etiquetado y fotos locales en el modo persistente. El reinicio de datos es explícito |
+
 ## 6. Lecciones (para el RSGR)
 
 - Una versión nueva de la API debe poder arrancar sobre la base de la versión anterior: las migraciones pendientes se aplican solas o el arranque lo dice claramente.
 - Las configuraciones que dependen de la red del equipo (IP) deben detectarse solas en desarrollo.
 - Expo Go obliga a seguir el SDK más reciente: cada actualización se valida con la suite completa (unitarias, sistema y banco), porque cambia comportamientos por defecto (ERR-03).
 - Los errores de conexión deben decir a qué dirección se intentó llegar y qué revisar.
+- Una detección del entorno simulada en las pruebas no demuestra nada sobre el dispositivo: se usa la API oficial del
+  fabricante y se comprueba en el teléfono real (ERR-56).

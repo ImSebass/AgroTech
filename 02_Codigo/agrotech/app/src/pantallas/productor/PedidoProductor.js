@@ -1,3 +1,4 @@
+import { ZonaTeclado } from '../../componentes/ZonaTeclado';
 import { useCallback, useState } from 'react';
 import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect, useLocalSearchParams } from 'expo-router';
@@ -93,54 +94,56 @@ export default function PedidoProductor() {
   const deshabilitado = ocupado || !enLinea;
 
   return (
-    <ScrollView style={marco.pantallaSuperficie} contentContainerStyle={marco.contenido} refreshControl={<RefreshControl refreshing={false} onRefresh={cargar} />}>
-      {desdeCache ? <AvisoSinSenal detalle="Para cambiar el estado del pedido necesita conexión." /> : null}
-      {!enLinea && !desdeCache ? <Aviso tipo="sinSenal" mensaje="Sin señal. Para cambiar el estado del pedido necesita conexión." /> : null}
-      {aviso ? <Aviso tipo={aviso.tipo} mensaje={aviso.mensaje} testID="aviso-pedido" /> : null}
+    <ZonaTeclado>
+      <ScrollView keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled" style={marco.pantallaSuperficie} contentContainerStyle={marco.contenido} refreshControl={<RefreshControl refreshing={false} onRefresh={cargar} />}>
+        {desdeCache ? <AvisoSinSenal detalle="Para cambiar el estado del pedido necesita conexión." /> : null}
+        {!enLinea && !desdeCache ? <Aviso tipo="sinSenal" mensaje="Sin señal. Para cambiar el estado del pedido necesita conexión." /> : null}
+        {aviso ? <Aviso tipo={aviso.tipo} mensaje={aviso.mensaje} testID="aviso-pedido" /> : null}
 
-      {pedido.estado === 'PENDIENTE' ? (
-        <View style={styles.acciones}>
-          <View style={styles.accionesCabeza}>
-            <Icono nombre="pendiente" tamano={tamanoIcono.l} color={colores.texto} />
-            <Text style={styles.accionesTitulo} accessibilityRole="header">¿Puede atender este pedido?</Text>
-          </View>
-          {esperaPago ? (
-            <Aviso tipo="sinSenal" mensaje="El consumidor eligió pagar en línea y el pago aún no está aprobado. Podrá aceptarlo cuando se apruebe." testID="aviso-espera-pago" />
-          ) : null}
-          <BotonGrande titulo="Aceptar pedido" icono="aceptar" onPress={() => cambiar('ACEPTADO')} deshabilitado={deshabilitado || esperaPago} />
-          {rechazando ? (
-            <View style={styles.rechazo}>
-              <CampoTexto etiqueta="Motivo del rechazo" value={motivo} onChangeText={setMotivo} error={errorMotivo} placeholder="Ej.: no alcanzo a cosechar esa cantidad" />
-              <BotonGrande titulo="Confirmar rechazo" icono="rechazado" variante="peligro" onPress={rechazar} deshabilitado={deshabilitado} />
-              <BotonGrande titulo="No rechazar" variante="secundario" onPress={() => { setRechazando(false); setErrorMotivo(null); }} />
+        {pedido.estado === 'PENDIENTE' ? (
+          <View style={styles.acciones}>
+            <View style={styles.accionesCabeza}>
+              <Icono nombre="pendiente" tamano={tamanoIcono.l} color={colores.texto} />
+              <Text style={styles.accionesTitulo} accessibilityRole="header">¿Puede atender este pedido?</Text>
             </View>
-          ) : (
-            <BotonGrande titulo="Rechazar" icono="rechazado" variante="secundario" onPress={() => setRechazando(true)} deshabilitado={deshabilitado} />
-          )}
-        </View>
-      ) : null}
-      {siguiente ? (
-        <View style={styles.siguiente}>
-          <Text style={styles.siguienteAyuda}>{siguiente.ayuda}</Text>
-          <BotonGrande titulo={siguiente.titulo} icono={siguiente.icono} onPress={() => cambiar(siguiente.estado)} deshabilitado={deshabilitado} />
-        </View>
-      ) : null}
+            {esperaPago ? (
+              <Aviso tipo="sinSenal" mensaje="El consumidor eligió pagar en línea y el pago aún no está aprobado. Podrá aceptarlo cuando se apruebe." testID="aviso-espera-pago" />
+            ) : null}
+            <BotonGrande titulo="Aceptar pedido" icono="aceptar" onPress={() => cambiar('ACEPTADO')} deshabilitado={deshabilitado || esperaPago} />
+            {rechazando ? (
+              <View style={styles.rechazo}>
+                <CampoTexto etiqueta="Motivo del rechazo" value={motivo} onChangeText={setMotivo} error={errorMotivo} placeholder="Ej.: no alcanzo a cosechar esa cantidad" />
+                <BotonGrande titulo="Confirmar rechazo" icono="rechazado" variante="peligro" onPress={rechazar} deshabilitado={deshabilitado} />
+                <BotonGrande titulo="No rechazar" variante="secundario" onPress={() => { setRechazando(false); setErrorMotivo(null); }} />
+              </View>
+            ) : (
+              <BotonGrande titulo="Rechazar" icono="rechazado" variante="secundario" onPress={() => setRechazando(true)} deshabilitado={deshabilitado} />
+            )}
+          </View>
+        ) : null}
+        {siguiente ? (
+          <View style={styles.siguiente}>
+            <Text style={styles.siguienteAyuda}>{siguiente.ayuda}</Text>
+            <BotonGrande titulo={siguiente.titulo} icono={siguiente.icono} onPress={() => cambiar(siguiente.estado)} deshabilitado={deshabilitado} />
+          </View>
+        ) : null}
 
-      {pedido.calificacion ? (
-        <View style={styles.calificacion} testID="calificacion-recibida">
-          <Text style={styles.calificacionTitulo}>Calificación de {pedido.consumidor.nombre}</Text>
-          <Estrellas promedio={pedido.calificacion.puntuacion} />
-          {pedido.calificacion.comentario ? <Text style={styles.calificacionTexto}>“{pedido.calificacion.comentario}”</Text> : null}
-        </View>
-      ) : null}
-      <BotonChat pedido={pedido} rol="PRODUCTOR" contraparte={pedido.consumidor.nombre} />
-      <DetallePedido pedido={pedido} contraparte={pedido.consumidor.nombre} />
-      {/* CU-14: un pedido ya aceptado se cancela con motivo (el pendiente se rechaza arriba). */}
-      {pedido.estado !== 'PENDIENTE' ? (
-        <CancelarPedido pedido={pedido} rol="PRODUCTOR" enLinea={enLinea && !desdeCache} onCancelado={(r) => { setPedido(r.pedido); setAviso({ tipo: 'exito', mensaje: 'Pedido cancelado. El inventario volvió a su publicación y se avisó al consumidor.' }); }} />
-      ) : null}
-      <BotonReportar tipo="PEDIDO" id={pedido.id} titulo={`Pedido de ${pedido.consumidor.nombre}`} etiqueta="Reportar un problema con este pedido" />
-    </ScrollView>
+        {pedido.calificacion ? (
+          <View style={styles.calificacion} testID="calificacion-recibida">
+            <Text style={styles.calificacionTitulo}>Calificación de {pedido.consumidor.nombre}</Text>
+            <Estrellas promedio={pedido.calificacion.puntuacion} />
+            {pedido.calificacion.comentario ? <Text style={styles.calificacionTexto}>“{pedido.calificacion.comentario}”</Text> : null}
+          </View>
+        ) : null}
+        <BotonChat pedido={pedido} rol="PRODUCTOR" contraparte={pedido.consumidor.nombre} />
+        <DetallePedido pedido={pedido} contraparte={pedido.consumidor.nombre} />
+        {/* CU-14: un pedido ya aceptado se cancela con motivo (el pendiente se rechaza arriba). */}
+        {pedido.estado !== 'PENDIENTE' ? (
+          <CancelarPedido pedido={pedido} rol="PRODUCTOR" enLinea={enLinea && !desdeCache} onCancelado={(r) => { setPedido(r.pedido); setAviso({ tipo: 'exito', mensaje: 'Pedido cancelado. El inventario volvió a su publicación y se avisó al consumidor.' }); }} />
+        ) : null}
+        <BotonReportar tipo="PEDIDO" id={pedido.id} titulo={`Pedido de ${pedido.consumidor.nombre}`} etiqueta="Reportar un problema con este pedido" />
+      </ScrollView>
+    </ZonaTeclado>
   );
 }
 

@@ -35,6 +35,8 @@ describe('npm run sembrar (datos de demostración · AGRO-15)', () => {
   test('crea cuentas, publicaciones con foto y un pedido en cada estado; repetirlo no duplica nada', async () => {
     const primera = await sembrar({ api, log: () => {} });
     expect(Object.keys(primera.cuentas)).toHaveLength(6);
+    // O-AT11-1: solo el dominio reservado .test (RFC 2606), nunca un dominio ajeno que pueda recibir correo.
+    for (const c of Object.values(primera.cuentas)) expect(c.correo).toMatch(/^[a-z]+@agrotech-demo\.test$/);
     expect(Object.keys(primera.productos)).toHaveLength(PRODUCTOS.length);
     expect(primera.resumen.map((r) => [r.pedido, r.estado])).toEqual(PEDIDOS.map((p) => [p.clave, p.estado]));
     expect(await contar('calificacion')).toBe(1);

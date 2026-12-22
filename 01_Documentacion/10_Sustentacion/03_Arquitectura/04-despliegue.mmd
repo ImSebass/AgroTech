@@ -1,0 +1,9 @@
+flowchart LR
+  T["Teléfono Android<br/>Expo Go SDK 58. Red privada."]
+  PC["Computador del equipo<br/>Metro, Node/Express y simulador de pagos."]
+  DB["Docker Desktop<br/>Contenedor PostGIS 17/3.5; base local."]
+  F["Datos y archivo<br/>Volúmenes y medios separados por perfil."]
+  T -->|LAN| PC
+  PC -->|local| DB
+  PC -->|medios| F
+  DB -->|volumen| F

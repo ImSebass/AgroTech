@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Nivel | Pruebas de sistema, caja negra (estrategia de pruebas del plan SQA), ampliadas con CP-20 a CP-30 para los RF de la Fase 2 |
+| Nivel | Pruebas de sistema, caja negra (Entrega 4 · estrategia de pruebas), ampliadas con CP-20 a CP-30 para los RF de la Fase 2 |
 | Herramienta | Playwright Test 1.56: contexto `request` (API REST), cliente `ws` (WebSocket `/ws`), Chromium con tamaño de teléfono (Pixel 7) sobre la app web de Expo; el panel de administración se prueba a 1280 × 900 |
 | Simulación | Red: modo avión (CP-04, CP-17) y 3G (CP-05). Ubicación: geolocalización de Ocaña concedida al navegador (CP-25). Correo: buzón en archivos de la API local (CP-20) |
 | Datos | Cada prueba crea sus usuarios, productos y pedidos por la API; el administrador de pruebas lo crea `npm run preparar` |

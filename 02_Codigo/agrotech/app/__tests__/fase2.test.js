@@ -161,16 +161,19 @@ describe('CU-11 / CU-12 · Buscar, ordenar y «Cerca de mí»', () => {
       'GET /productos': cerca,
     });
     await screen.findByText('Papa pastusa');
-    await pulsar('Orden: Más recientes');
-    await fireEvent.press(await screen.findByText(/Cerca de mí/));
+    await pulsar('Filtros');
+    await fireEvent.press(await screen.findByRole('radio', { name: 'Cerca de mí' }));
+    await pulsar('Aplicar filtros');
     expect(await screen.findByText(/8,4 km/)).toBeTruthy();
     expect(llamadas.map((l) => l.clave)).toContain('GET /productos?orden=cercania&pagina=1&tamano=20&lat=7.3756&lon=-72.6478');
 
     Location.requestForegroundPermissionsAsync.mockResolvedValueOnce({ granted: false });
-    await pulsar(/^Orden: /);
-    await fireEvent.press(await screen.findByText(/Precio: menor a mayor/));
-    await pulsar(/^Orden: /);
-    await fireEvent.press(await screen.findByText(/Cerca de mí/));
+    await pulsar(/^Filtros,/);
+    await fireEvent.press(await screen.findByRole('radio', { name: /Precio: menor a mayor/ }));
+    await pulsar('Aplicar filtros');
+    await pulsar(/^Filtros,/);
+    await fireEvent.press(await screen.findByRole('radio', { name: 'Cerca de mí' }));
+    await pulsar('Aplicar filtros');
     expect(await screen.findByTestId('aviso-ubicacion')).toHaveTextContent(/municipio de su perfil/);
   });
 });
@@ -216,10 +219,22 @@ describe('CU-14 / CU-15 · Cancelar e historial', () => {
       'GET /pedidos': () => [200, { pedidos: [pedidoApi({ estado: 'ENTREGADO' })] }],
     });
     expect(await screen.findByRole('button', { name: 'Ir al catálogo' })).toBeTruthy();
+    await pulsar('Estado de los pedidos: Activos');
     await fireEvent.press(await screen.findByRole('radio', { name: 'Finalizados' }));
     expect(await screen.findByText(/Rosa P\./)).toBeTruthy();
+    await pulsar('Filtros');
+    await fireEvent.press(await screen.findByRole('radio', { name: 'Últimos 7 días' }));
+    await pulsar('Cerrar filtros');
+    expect(screen.queryByTestId('cantidad-filtros')).toBeNull();
+    expect(llamadas.some((l) => l.clave.includes('&desde='))).toBe(false);
+    await pulsar('Filtros');
+    expect(screen.getByRole('radio', { name: 'Cualquier fecha', checked: true })).toBeTruthy();
     await fireEvent.press(await screen.findByRole('radio', { name: 'Últimos 30 días' }));
+    await pulsar('Aplicar filtros');
+    expect(await screen.findByTestId('cantidad-filtros')).toHaveTextContent('1');
     await waitFor(() => expect(llamadas.map((l) => l.clave).some((c) => /^GET \/pedidos\?estado=finalizados&desde=\d{4}-\d{2}-\d{2}$/.test(c))).toBe(true));
+    await pulsar('Quitar Últimos 30 días');
+    expect(screen.queryByTestId('cantidad-filtros')).toBeNull();
   });
 });
 

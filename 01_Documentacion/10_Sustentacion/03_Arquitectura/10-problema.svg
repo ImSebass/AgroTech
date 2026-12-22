@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1360 680">
+<rect width="1360" height="680" fill="white"/>
+<defs><marker id="end" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0 0L10 4L0 8Z" fill="#79563a"/></marker></defs>
+<text x="45" y="67" font-size="39" font-family="Arial" fill="#20352e" font-weight="700">Árbol del problema</text>
+<line x1="405" y1="222.5" x2="505" y2="222.5" stroke="#79563a" stroke-width="4" marker-end="url(#end)"/>
+<line x1="870" y1="222.5" x2="965" y2="222.5" stroke="#79563a" stroke-width="4" marker-end="url(#end)"/>
+<rect x="45" y="150" width="360" height="145" rx="14" fill="#edf5f0" stroke="#b4ccc0" stroke-width="3"/>
+<text x="62" y="191" font-size="29" font-family="Arial" fill="#20352e" font-weight="700">Causas</text>
+<text x="63" y="226" font-size="25" font-family="Arial" fill="#20352e" font-weight="400">Contacto limitado,</text>
+<text x="63" y="255" font-size="25" font-family="Arial" fill="#20352e" font-weight="400">intermediación y</text>
+<text x="63" y="284" font-size="25" font-family="Arial" fill="#20352e" font-weight="400">conectividad inestable.</text>
+<rect x="505" y="150" width="365" height="145" rx="14" fill="#edf5f0" stroke="#b4ccc0" stroke-width="3"/>
+<text x="522" y="191" font-size="29" font-family="Arial" fill="#20352e" font-weight="700">Problema central</text>
+<text x="523" y="226" font-size="25" font-family="Arial" fill="#20352e" font-weight="400">El productor carece de un</text>
+<text x="523" y="255" font-size="25" font-family="Arial" fill="#20352e" font-weight="400">canal directo de oferta</text>
+<text x="523" y="284" font-size="25" font-family="Arial" fill="#20352e" font-weight="400">verificable.</text>
+<rect x="965" y="150" width="350" height="145" rx="14" fill="#edf5f0" stroke="#b4ccc0" stroke-width="3"/>
+<text x="982" y="191" font-size="29" font-family="Arial" fill="#20352e" font-weight="700">Consecuencias</text>
+<text x="983" y="226" font-size="25" font-family="Arial" fill="#20352e" font-weight="400">Menor información para</text>
+<text x="983" y="255" font-size="25" font-family="Arial" fill="#20352e" font-weight="400">decidir precios y</text>
+<text x="983" y="284" font-size="25" font-family="Arial" fill="#20352e" font-weight="400">coordinar entregas.</text>
+<text x="45" y="635" font-size="20" font-family="Arial" fill="#545e59" font-weight="400">Diagnóstico del SRS. Las consecuencias sectoriales no representan una estimación de impacto de AgroTech.</text>
+</svg>

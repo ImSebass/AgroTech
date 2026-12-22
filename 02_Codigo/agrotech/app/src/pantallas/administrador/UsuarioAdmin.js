@@ -1,3 +1,4 @@
+import { ZonaTeclado } from '../../componentes/ZonaTeclado';
 import { useCallback, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect, useLocalSearchParams } from 'expo-router';
@@ -59,86 +60,88 @@ export default function UsuarioAdmin() {
   const activa = u.estado === 'ACTIVA';
 
   return (
-    <ScrollView style={marco.pantallaSuperficie} contentContainerStyle={marco.contenido}>
-      {aviso ? <Aviso tipo={aviso.tipo} mensaje={aviso.mensaje} testID="aviso-usuario-admin" /> : null}
+    <ZonaTeclado>
+      <ScrollView keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled" style={marco.pantallaSuperficie} contentContainerStyle={marco.contenido}>
+        {aviso ? <Aviso tipo={aviso.tipo} mensaje={aviso.mensaje} testID="aviso-usuario-admin" /> : null}
 
-      <View style={styles.ficha}>
-        <View style={[styles.avatar, !activa && styles.avatarSuspendido]}>
-          <Text style={[styles.iniciales, !activa && styles.inicialesSuspendido]}>{iniciales(nombre)}</Text>
-        </View>
-        <View style={styles.fichaTexto}>
-          <Text style={styles.titulo} accessibilityRole="header">{nombre}</Text>
-          <View style={styles.etiquetas}>
-            <EtiquetaEstado tipo="neutro" icono={u.rol === 'PRODUCTOR' ? 'productor' : 'carrito'} texto={u.rol === 'PRODUCTOR' ? 'Productor' : 'Consumidor'} />
-            {u.verificado ? <EtiquetaEstado tipo="exito" icono="verificado" texto="Verificado" testID="sello-verificado" /> : null}
+        <View style={styles.ficha}>
+          <View style={[styles.avatar, !activa && styles.avatarSuspendido]}>
+            <Text style={[styles.iniciales, !activa && styles.inicialesSuspendido]}>{iniciales(nombre)}</Text>
+          </View>
+          <View style={styles.fichaTexto}>
+            <Text style={styles.titulo} accessibilityRole="header">{nombre}</Text>
+            <View style={styles.etiquetas}>
+              <EtiquetaEstado tipo="neutro" icono={u.rol === 'PRODUCTOR' ? 'productor' : 'carrito'} texto={u.rol === 'PRODUCTOR' ? 'Productor' : 'Consumidor'} />
+              {u.verificado ? <EtiquetaEstado tipo="exito" icono="verificado" texto="Verificado" testID="sello-verificado" /> : null}
+            </View>
           </View>
         </View>
-      </View>
 
-      <View style={[styles.estado, !activa && styles.estadoSuspendida]} testID="estado-cuenta" accessible>
-        <Icono nombre={activa ? 'aprobado' : 'suspender'} tamano={tamanoIcono.m} color={activa ? colores.enLineaTexto : colores.errorTexto} />
-        <Text style={[styles.estadoTexto, !activa && styles.estadoTextoSuspendida]}>Cuenta {u.estado.toLowerCase()}{u.motivoEstado ? `: ${u.motivoEstado}` : ''}</Text>
-      </View>
-
-      <View style={styles.caja}>
-        <Text style={styles.subtitulo}>Contacto</Text>
-        <Dato icono="lugar" texto={u.municipio} />
-        <Dato icono="correo" texto={u.correo} />
-        <Dato icono="telefono" texto={u.telefono} />
-        <Dato icono="calendario" texto={`Registrado el ${fechaCorta(u.fechaRegistro)}`} />
-      </View>
-
-      <View style={styles.caja}>
-        <Text style={styles.subtitulo}>Historial</Text>
-        <View style={styles.cifras}>
-          <Cifra valor={h.pedidosEntregados} etiqueta="entregados" singular="entregado" />
-          <Cifra valor={h.pedidosCancelados} etiqueta="cancelados" singular="cancelado" />
-          <Cifra valor={h.pedidosEnCurso} etiqueta="en curso" singular="en curso" />
+        <View style={[styles.estado, !activa && styles.estadoSuspendida]} testID="estado-cuenta" accessible>
+          <Icono nombre={activa ? 'aprobado' : 'suspender'} tamano={tamanoIcono.m} color={activa ? colores.enLineaTexto : colores.errorTexto} />
+          <Text style={[styles.estadoTexto, !activa && styles.estadoTextoSuspendida]}>Cuenta {u.estado.toLowerCase()}{u.motivoEstado ? `: ${u.motivoEstado}` : ''}</Text>
         </View>
-        <Text style={styles.dato}>Reportes recibidos: {h.reportesRecibidos} (confirmados {h.reportesConfirmados}). Reportes hechos: {h.reportesHechos}.</Text>
-        {h.calificacion ? (
-          <View style={styles.datoFila}>
-            <Icono nombre="estrella" tamano={tamanoIcono.s} color={colores.estrella} />
-            <Text style={styles.dato}>Calificación {String(h.calificacion.promedio).replace('.', ',')} de 5 ({h.calificacion.total})</Text>
-          </View>
-        ) : null}
-        {d.reportesRecibidos.map((r) => (
-          <View key={r.id} style={styles.datoFila}>
-            <Icono nombre="reportar" tamano={tamanoIcono.s} color={colores.textoSecundario} />
-            <Text style={styles.dato}>{fechaCorta(r.fecha)}: {r.motivoTexto}, {r.estado.toLowerCase()}</Text>
-          </View>
-        ))}
-      </View>
 
-      <View style={styles.caja}>
-        <Text style={styles.subtitulo}>Medidas</Text>
-        {u.rol === 'PRODUCTOR' && activa ? (
-          <BotonGrande
-            titulo={u.verificado ? 'Quitar verificación' : 'Marcar como productor verificado'}
-            icono={u.verificado ? 'cancelado' : 'verificado'}
-            variante={u.verificado ? 'secundario' : 'primario'}
-            onPress={() => hacer(() => api.admin.verificar(id, !u.verificado), (r) => (r.usuario.verificado ? 'Productor verificado. Sus publicaciones muestran el sello.' : 'Se quitó la verificación.'))}
-            deshabilitado={ocupado}
-          />
-        ) : null}
+        <View style={styles.caja}>
+          <Text style={styles.subtitulo}>Contacto</Text>
+          <Dato icono="lugar" texto={u.municipio} />
+          <Dato icono="correo" texto={u.correo} />
+          <Dato icono="telefono" texto={u.telefono} />
+          <Dato icono="calendario" texto={`Registrado el ${fechaCorta(u.fechaRegistro)}`} />
+        </View>
 
-        {u.estado === 'SUSPENDIDA' ? (
-          <BotonGrande titulo="Reactivar cuenta" icono="reactivar" onPress={() => hacer(() => api.admin.reactivar(id), () => 'Cuenta reactivada. Se avisó al usuario.')} deshabilitado={ocupado} />
-        ) : suspendiendo ? (
-          <View style={styles.peligro}>
-            <CampoTexto etiqueta="Motivo de la suspensión" value={motivo} onChangeText={setMotivo} maxLength={200} />
-            {confirmacion ? (
-              <Aviso mensaje={confirmacion} testID="confirmar-suspension">
-                <BotonGrande titulo="Confirmar suspensión" icono="suspender" variante="peligro" onPress={() => suspender(true)} deshabilitado={ocupado} />
-              </Aviso>
-            ) : <BotonGrande titulo="Suspender" icono="suspender" variante="peligro" onPress={() => suspender(false)} deshabilitado={ocupado} />}
-            <BotonGrande titulo="Cancelar" variante="secundario" onPress={() => { setSuspendiendo(false); setConfirmacion(null); }} />
+        <View style={styles.caja}>
+          <Text style={styles.subtitulo}>Historial</Text>
+          <View style={styles.cifras}>
+            <Cifra valor={h.pedidosEntregados} etiqueta="entregados" singular="entregado" />
+            <Cifra valor={h.pedidosCancelados} etiqueta="cancelados" singular="cancelado" />
+            <Cifra valor={h.pedidosEnCurso} etiqueta="en curso" singular="en curso" />
           </View>
-        ) : (
-          <BotonGrande titulo="Suspender cuenta" icono="suspender" variante="secundario" onPress={() => setSuspendiendo(true)} deshabilitado={ocupado} />
-        )}
-      </View>
-    </ScrollView>
+          <Text style={styles.dato}>Reportes recibidos: {h.reportesRecibidos} (confirmados {h.reportesConfirmados}). Reportes hechos: {h.reportesHechos}.</Text>
+          {h.calificacion ? (
+            <View style={styles.datoFila}>
+              <Icono nombre="estrella" tamano={tamanoIcono.s} color={colores.estrella} />
+              <Text style={styles.dato}>Calificación {String(h.calificacion.promedio).replace('.', ',')} de 5 ({h.calificacion.total})</Text>
+            </View>
+          ) : null}
+          {d.reportesRecibidos.map((r) => (
+            <View key={r.id} style={styles.datoFila}>
+              <Icono nombre="reportar" tamano={tamanoIcono.s} color={colores.textoSecundario} />
+              <Text style={styles.dato}>{fechaCorta(r.fecha)}: {r.motivoTexto}, {r.estado.toLowerCase()}</Text>
+            </View>
+          ))}
+        </View>
+
+        <View style={styles.caja}>
+          <Text style={styles.subtitulo}>Medidas</Text>
+          {u.rol === 'PRODUCTOR' && activa ? (
+            <BotonGrande
+              titulo={u.verificado ? 'Quitar verificación' : 'Marcar como productor verificado'}
+              icono={u.verificado ? 'cancelado' : 'verificado'}
+              variante={u.verificado ? 'secundario' : 'primario'}
+              onPress={() => hacer(() => api.admin.verificar(id, !u.verificado), (r) => (r.usuario.verificado ? 'Productor verificado. Sus publicaciones muestran el sello.' : 'Se quitó la verificación.'))}
+              deshabilitado={ocupado}
+            />
+          ) : null}
+
+          {u.estado === 'SUSPENDIDA' ? (
+            <BotonGrande titulo="Reactivar cuenta" icono="reactivar" onPress={() => hacer(() => api.admin.reactivar(id), () => 'Cuenta reactivada. Se avisó al usuario.')} deshabilitado={ocupado} />
+          ) : suspendiendo ? (
+            <View style={styles.peligro}>
+              <CampoTexto etiqueta="Motivo de la suspensión" value={motivo} onChangeText={setMotivo} maxLength={200} />
+              {confirmacion ? (
+                <Aviso mensaje={confirmacion} testID="confirmar-suspension">
+                  <BotonGrande titulo="Confirmar suspensión" icono="suspender" variante="peligro" onPress={() => suspender(true)} deshabilitado={ocupado} />
+                </Aviso>
+              ) : <BotonGrande titulo="Suspender" icono="suspender" variante="peligro" onPress={() => suspender(false)} deshabilitado={ocupado} />}
+              <BotonGrande titulo="Cancelar" variante="secundario" onPress={() => { setSuspendiendo(false); setConfirmacion(null); }} />
+            </View>
+          ) : (
+            <BotonGrande titulo="Suspender cuenta" icono="suspender" variante="secundario" onPress={() => setSuspendiendo(true)} deshabilitado={ocupado} />
+          )}
+        </View>
+      </ScrollView>
+    </ZonaTeclado>
   );
 }
 

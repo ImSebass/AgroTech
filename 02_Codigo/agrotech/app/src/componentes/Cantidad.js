@@ -9,19 +9,19 @@ import { colores, espacio, grosor, medida, movimiento, radio, tamanoIcono, tipo,
  * etiquetaAccesible: nombre para el lector de pantalla cuando la etiqueta visible es corta (carrito).
  * compacto: sin etiqueta visible, sin margen inferior y el texto del error lo pone la pantalla (barra de compra de la ficha).
  */
-export function Cantidad({ etiqueta, etiquetaAccesible, valor, onCambiar, error, minimo = 0, paso = 1, sufijo, compacto = false }) {
-  const actual = leerNumero(valor, { decimales: true });
+export function Cantidad({ etiqueta, etiquetaAccesible, valor, onCambiar, error, minimo = 0, paso = 1, sufijo, compacto = false, integrado = false, leer }) {
+  const actual = leer ? leer(valor) : leerNumero(valor, { decimales: true });
   const cambiar = (delta) => {
     const base = Number.isFinite(actual) ? actual : 0;
     onCambiar(formatoCantidad(Math.max(minimo, Math.round((base + delta) * 100) / 100)));
   };
   return (
-    <View style={[styles.raiz, compacto ? null : styles.contenedor]}>
+    <View style={[styles.raiz, !compacto && !integrado && styles.contenedor]}>
       {etiqueta && !compacto ? <Text style={styles.etiqueta}>{etiqueta}</Text> : null}
-      <View style={styles.fila}>
+      <View style={[styles.fila, integrado && styles.filaIntegrada, integrado && error && styles.entradaError]}>
         <Pressable
           accessibilityRole="button" accessibilityLabel={`Restar ${paso}`} onPress={() => cambiar(-paso)}
-          style={({ pressed }) => [styles.boton, pressed && styles.botonPresionado]}
+          style={({ pressed }) => [styles.boton, integrado && styles.botonIntegrado, pressed && styles.botonPresionado]}
         >
           <Icono nombre="menos" tamano={tamanoIcono.l} color={colores.primarioOscuro} />
         </Pressable>
@@ -31,16 +31,17 @@ export function Cantidad({ etiqueta, etiquetaAccesible, valor, onCambiar, error,
           value={valor}
           onChangeText={(t) => onCambiar(t.replace(/[^\d,.]/g, ''))}
           keyboardType="decimal-pad"
-          style={[styles.entrada, error && styles.entradaError]}
+          style={[styles.entrada, integrado && styles.entradaIntegrada, error && styles.entradaError]}
           textAlign="center"
         />
+        {integrado && sufijo ? <Text style={styles.sufijoIntegrado}>{sufijo}</Text> : null}
         <Pressable
           accessibilityRole="button" accessibilityLabel={`Sumar ${paso}`} onPress={() => cambiar(paso)}
-          style={({ pressed }) => [styles.boton, pressed && styles.botonPresionado]}
+          style={({ pressed }) => [styles.boton, integrado && styles.botonIntegrado, pressed && styles.botonPresionado]}
         >
           <Icono nombre="mas" tamano={tamanoIcono.l} color={colores.primarioOscuro} />
         </Pressable>
-        {sufijo ? <Text style={styles.sufijo}>{sufijo}</Text> : null}
+        {!integrado && sufijo ? <Text style={styles.sufijo}>{sufijo}</Text> : null}
       </View>
       {error && !compacto ? <Text style={styles.error}>{error}</Text> : null}
     </View>
@@ -54,11 +55,14 @@ const styles = StyleSheet.create({
   etiqueta: { ...tipo.cuerpoFuerte, marginBottom: espacio.xs },
   // Con la letra grande la unidad (o el «+») baja de línea en vez de salirse de la pantalla.
   fila: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: espacio.s },
+  filaIntegrada: { flexWrap: 'nowrap', gap: 0, overflow: 'hidden', borderWidth: grosor.control,
+    borderColor: colores.borde, borderRadius: radio.control, backgroundColor: colores.fondo },
   boton: {
     width: toque.boton, height: toque.boton, borderRadius: radio.control, backgroundColor: colores.primarioClaro,
     borderWidth: grosor.control, borderColor: colores.primario, alignItems: 'center', justifyContent: 'center',
   },
   botonPresionado: { borderColor: colores.primarioOscuro, opacity: movimiento.opacidadPresionado },
+  botonIntegrado: { borderWidth: 0, borderRadius: 0, alignSelf: 'stretch', height: 'auto', minHeight: toque.minimo },
   // Alto mínimo (no fijo): con la letra del teléfono al 200 % la cifra crece y el campo con ella.
   entrada: {
     ...tipo.titulo, lineHeight: undefined, width: medida.cantidadEntrada, minWidth: toque.boton, flexShrink: 1, minHeight: toque.boton,
@@ -66,6 +70,8 @@ const styles = StyleSheet.create({
     textAlign: 'center', // la propiedad textAlign del TextInput no centra en la vista web
   },
   entradaError: { borderColor: colores.error },
+  entradaIntegrada: { flex: 1, minWidth: 0, width: 'auto', borderWidth: 0 },
+  sufijoIntegrado: { ...tipo.pequenoFuerte, color: colores.primarioOscuro, maxWidth: '28%', marginRight: espacio.s },
   sufijo: { ...tipo.cuerpoFuerte, flexShrink: 1, color: colores.textoSecundario },
   error: { ...tipo.pequenoFuerte, color: colores.error, marginTop: espacio.xs },
 });

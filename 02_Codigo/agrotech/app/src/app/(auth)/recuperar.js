@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text } from 'react-native';
+import { KeyboardAvoidingView, ScrollView, StyleSheet, Text } from 'react-native';
 import { useRouter } from 'expo-router';
 import { CampoTexto } from '../../componentes/CampoTexto';
 import { BotonGrande } from '../../componentes/BotonGrande';
@@ -9,7 +9,7 @@ import { useSesion } from '../../sesion/SesionContext';
 import { useConexion } from '../../hooks/useConexion';
 import { errorContrasena, mensajeDeError } from '../../validacion/cuenta';
 import { TituloPantalla } from '../../componentes/TituloPantalla';
-import { marco } from '../../tema/pantalla';
+import { comportamientoTeclado, marco } from '../../tema/pantalla';
 import { colores, espacio, tipo } from '../../tema/tema';
 
 /**
@@ -70,8 +70,8 @@ export default function Recuperar() {
   }
 
   return (
-    <KeyboardAvoidingView style={marco.pantalla} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ScrollView contentContainerStyle={marco.formulario} keyboardShouldPersistTaps="handled">
+    <KeyboardAvoidingView style={marco.pantalla} behavior={comportamientoTeclado}>
+      <ScrollView contentContainerStyle={marco.formulario} keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled">
         <TituloPantalla
           icono={paso === 1 ? 'correo' : 'candado'}
           titulo={paso === 1 ? '¿Olvidó su contraseña?' : 'Escriba el código'}

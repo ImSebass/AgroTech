@@ -1,9 +1,10 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { IndicadorConexion } from './IndicadorConexion';
 import { Icono } from './Icono';
 import { useEstrecho } from '../hooks/useEstrecho';
-import { colores, espacio, fuentes, interlinea, movimiento, tamanoIcono, texto, tipo, toque } from '../tema/tema';
+import { colores, elevacion, espacio, interlinea, movimiento, tamanoIcono, texto, tipo, toque } from '../tema/tema';
 
 /**
  * «Atrás» con área táctil de 48 × 48 dp. El de la librería de navegación medía 30 × 30 en la web
@@ -40,19 +41,22 @@ export function TituloEncabezado({ children }) {
  * Opciones comunes del encabezado (los tres roles): fondo blanco, título en Bricolage Grotesque con tinta café,
  * botón «Atrás» de 48 dp e indicador de conexión. El verde queda para las acciones.
  */
-export const opcionesEncabezado = {
-  headerStyle: { backgroundColor: colores.fondo },
-  headerTintColor: colores.texto,
-  headerTitleStyle: { fontFamily: fuentes.display, fontSize: texto.titulo, color: colores.texto },
-  headerTitle: (props) => <TituloEncabezado {...props} />,
-  headerShadowVisible: true,
-  headerLeft: (props) => <BotonAtras {...props} />,
-  headerRight: () => (
-    <View style={styles.derecha}>
-      <IndicadorConexion />
-    </View>
-  ),
-};
+function Encabezado({ back, options, route }) {
+  const estrecho = useEstrecho();
+  return (
+    <SafeAreaView edges={['top', 'left', 'right']} style={styles.marco}>
+      <View style={[styles.fila, estrecho && styles.apilada]}>
+        <View style={styles.tituloFila}>
+          <BotonAtras canGoBack={!!back} />
+          <TituloEncabezado>{options.title || route.name}</TituloEncabezado>
+        </View>
+        <View style={[styles.conexion, estrecho && styles.conexionEstrecha]}><IndicadorConexion /></View>
+      </View>
+    </SafeAreaView>
+  );
+}
+
+export const opcionesEncabezado = { header: (props) => <Encabezado {...props} /> };
 
 const styles = StyleSheet.create({
   atras: {
@@ -60,7 +64,12 @@ const styles = StyleSheet.create({
     width: toque.minimo, height: toque.minimo, alignItems: 'center', justifyContent: 'center',
     marginRight: espacio.xs,
   },
-  derecha: { marginRight: espacio.m },
+  marco: { backgroundColor: colores.fondo, ...elevacion.barra },
+  fila: { flexDirection: 'row', alignItems: 'center', gap: espacio.xs, paddingRight: espacio.m, paddingVertical: espacio.xs },
+  apilada: { flexDirection: 'column', alignItems: 'stretch' },
+  tituloFila: { flexDirection: 'row', alignItems: 'center', flex: 1 },
+  conexion: { maxWidth: '46%' },
+  conexionEstrecha: { maxWidth: '100%', alignSelf: 'flex-end', marginLeft: espacio.m },
   sinAtras: { width: espacio.m },
   titulo: { ...tipo.titulo, flexShrink: 1 },
   tituloEstrecho: { fontSize: texto.base, lineHeight: interlinea.base },

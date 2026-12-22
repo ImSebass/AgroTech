@@ -24,6 +24,10 @@ const { privacidadRoutes } = require('./modules/privacidad/privacidad.routes');
 const { reportesRoutes } = require('./modules/reportes/reportes.routes');
 const { adminRoutes } = require('./modules/admin/admin.routes');
 const { notificacionesRoutes } = require('./modules/notificaciones/notificaciones.routes');
+const { asistenciaRoutes } = require('./modules/asistencia/asistencia.routes');
+const { crearAsistencia } = require('./modules/asistencia/asistencia.service');
+const { configuracionIA, adaptarCloudflare, adaptarSimulado } = require('./modules/asistencia/proveedores');
+const { almacenPrivado } = require('./modules/asistencia/imagenes');
 
 /**
  * Punto único donde se montan los módulos bajo /api/v1.
@@ -39,7 +43,15 @@ function apiRoutes(deps) {
   const wompi = deps.wompi || config.wompi;
   const correo = deps.correo || createCorreo(config.correo);
   const pagosService = createPagosService({ pool: deps.pool, pagosRepository: createPagosRepository(), wompi, eventos });
-  const modDeps = { ...deps, tokens, eventos, wompi, pagosService, correo };
+  const ia = deps.configIA || configuracionIA(process.env);
+  const proveedor = deps.proveedorIA || (ia.modo === 'simulado' ? adaptarSimulado()
+    : ia.modo === 'cloudflare' && /^[a-f0-9]{32}$/i.test(ia.cuenta) && ia.token
+      && (process.env.AGROTECH_REVISION_LOCAL !== '1' || deps.transporteIA) ? adaptarCloudflare(ia, deps.transporteIA) : null);
+  const asistencia = crearAsistencia({
+    pool: deps.pool, proveedor: deps.almacenFotos.tipo === 'local' ? proveedor : null, config: ia,
+    almacen: almacenPrivado(deps.almacenFotos.dir || config.fotos.dir), limitesFotos: config.fotos,
+  });
+  const modDeps = { ...deps, tokens, eventos, wompi, pagosService, correo, asistencia };
   const pedidos = pedidosRoutes(modDeps);
   const productos = productosRoutes(modDeps);
   const mensajes = mensajesRoutes(modDeps);
@@ -66,6 +78,7 @@ function apiRoutes(deps) {
   router.use('/salud', saludRoutes(modDeps));
   router.use('/auth', authRoutes(modDeps));
   router.use('/productos', productos);
+  router.use('/asistencia', asistenciaRoutes(modDeps));
   router.use('/pedidos/:id/mensajes', mensajes.porPedido);
   router.use('/pedidos/:id/calificacion', calificaciones.porPedido);
   router.use('/pedidos', pedidos.router);
@@ -83,6 +96,11 @@ function apiRoutes(deps) {
   router.servicios = {
     pedidosService: pedidos.pedidosService, pagosService, syncService: sync.syncService, notificacionesService,
     privacidadService: privacidad.privacidadService, eventos, tokens, correo,
+    estadoIA: {
+      activa: asistencia.activada, modo: ia.modo, imagen: ia.modo === 'simulado' ? 'simulador local' : ia.imagen,
+      texto: ia.pruebaUnaImagen ? 'reglas locales' : ia.modo === 'simulado' ? 'simulador local' : ia.texto,
+      sinCuotasDiarias: ia.sinCuotasDiarias === true, pruebaUnaImagen: ia.pruebaUnaImagen === true,
+    },
   };
   return router;
 }

@@ -7,6 +7,8 @@ Object.assign(Notifications, {
   dismissAllNotificationsAsync: jest.fn(async () => {}),
   cancelAllScheduledNotificationsAsync: jest.fn(async () => {}),
   unregisterForNotificationsAsync: jest.fn(async () => {}),
+  // AT-15-002: notificaciones locales en Expo Go.
+  scheduleNotificationAsync: jest.fn(async () => 'aviso-local'),
 });
 
 const Crypto = require('expo-crypto');
@@ -40,9 +42,12 @@ jest.mock('@react-native-vector-icons/material-design-icons', () => {
 
 // Después de completar los simuladores (con import, Babel lo subiría antes que ellos).
 const { reiniciarBaseLocalParaPruebas } = require('../src/local/baseLocal');
+const { forzarModoParaPruebas } = require('../src/entorno/modo');
 
 // Cada prueba empieza con base local vacía, red disponible y la secuencia de UUID desde el principio.
 beforeEach(() => {
+  forzarModoParaPruebas(null); // AT-15-002: cada prueba detecta el modo (desarrollo en Jest) salvo que lo fije
+  global.__expoGo = false;
   reiniciarBaseLocalParaPruebas();
   global.__red?.reiniciar(); // el simulador de red se crea al primer uso
   global.__uuids = 0;

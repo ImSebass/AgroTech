@@ -6,7 +6,9 @@ const {
 } = require('./politicas');
 const { urlApiPorAmbiente } = require('../modules/pagos/wompi');
 
-require('dotenv').config({ path: path.resolve(__dirname, '../../.env'), quiet: true });
+if (process.env.AGROTECH_REVISION_LOCAL !== '1' && process.env.AGROTECH_NO_DOTENV !== '1') {
+  require('dotenv').config({ path: path.resolve(__dirname, '../../.env'), quiet: true });
+}
 
 const NODE_ENV = process.env.NODE_ENV || 'development';
 const isTest = NODE_ENV === 'test';

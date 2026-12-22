@@ -13,9 +13,17 @@ export function errorPrecio(texto) {
   return null;
 }
 
-export function errorCantidad(texto, { permitirCero }) {
-  const n = leerNumero(texto, { decimales: true });
-  const ok = Number.isFinite(n) && Math.round(n * 100) === n * 100 && n >= 0 && n <= STOCK_MAX && (permitirCero || n > 0);
+export const leerCantidadPublicacion = (texto) => {
+  const limpio = String(texto || '').trim();
+  // Algunos teclados Android insertan punto decimal aun con la app en español.
+  if (/^\d*\.\d{1,2}$/.test(limpio)) return Number(limpio);
+  if (!/^(?:(?:\d+|\d{1,3}(?:\.\d{3})+)(?:,\d{0,2})?|,\d{1,2})$/.test(limpio)) return Number.NaN;
+  return leerNumero(limpio, { decimales: true });
+};
+
+export function errorCantidad(texto, { permitirCero, valor }) {
+  const n = valor ?? leerNumero(texto, { decimales: true });
+  const ok = Number.isFinite(n) && Math.round(n * 100) / 100 === n && n >= 0 && n <= STOCK_MAX && (permitirCero || n > 0);
   if (!ok) return permitirCero ? 'Escriba una cantidad de 0 o más.' : 'Escriba una cantidad mayor que 0.';
   return null;
 }
@@ -28,7 +36,7 @@ export function validarPublicacion(f) {
   if (nombre.length < 2 || nombre.length > 80) e.nombre = 'Escriba qué producto vende.';
   if (!f.categoria) e.categoria = 'Elija una categoría.';
   if (!f.unidad) e.unidad = 'Elija cómo lo vende.';
-  const errCant = errorCantidad(f.cantidad, { permitirCero: false });
+  const errCant = errorCantidad(f.cantidad, { permitirCero: false, valor: leerCantidadPublicacion(f.cantidad) });
   if (errCant) e.stock = errCant;
   const errPrecio = errorPrecio(f.precio);
   if (errPrecio) e.precio = errPrecio;

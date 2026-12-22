@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { CampoTexto } from './CampoTexto';
 import { FotoConRespaldo } from './FotoConRespaldo';
 import { BotonGrande } from './BotonGrande';
@@ -14,7 +14,7 @@ import { ErrorFoto, obtenerFoto } from '../fotos/prepararFoto';
 import { limpiarTelefono, mensajeDeError } from '../validacion/cuenta';
 import { Icono } from './Icono';
 import { iniciales } from '../utilidades/formato';
-import { marco } from '../tema/pantalla';
+import { comportamientoTeclado, marco } from '../tema/pantalla';
 import { colores, espacio, grosor, medida, radio, tamanoIcono, tipo } from '../tema/tema';
 
 const CAMPOS = ['nombres', 'apellidos', 'telefono', 'correo', 'municipio', 'veredaDireccion'];
@@ -128,8 +128,8 @@ export function PantallaPerfil() {
 
   const nombre = `${datos.nombres} ${datos.apellidos}`.trim();
   return (
-    <KeyboardAvoidingView style={marco.pantallaSuperficie} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ScrollView contentContainerStyle={marco.contenido} keyboardShouldPersistTaps="handled">
+    <KeyboardAvoidingView style={marco.pantallaSuperficie} behavior={comportamientoTeclado}>
+      <ScrollView contentContainerStyle={marco.contenido} keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled">
         {/* Identidad: foto (o iniciales), nombre y tipo de cuenta; el tipo no se edita aquí. */}
         <View style={styles.identidad}>
           <FotoConRespaldo

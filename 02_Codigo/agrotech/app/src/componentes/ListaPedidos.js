@@ -1,11 +1,11 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { FlatList, RefreshControl, StyleSheet } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import { Aviso } from './Aviso';
 import { AvisoSinSenal } from './AvisoSinSenal';
 import { guardarPedidos, pedidosLocal } from '../local/cache';
 import { useTiempoReal } from '../tiempoReal/TiempoRealContext';
-import { Opciones } from './Opciones';
+import { BarraFiltros, PanelFiltros, RadiosFiltro, SelectorFiltro } from './FiltrosCompactos';
 import { TarjetaPedido } from './TarjetaPedido';
 import { api } from '../api/cliente';
 import { BotonGrande } from './BotonGrande';
@@ -27,6 +27,7 @@ const OPCIONES_PERIODO = PERIODOS.map((p) => ({ valor: p.valor === null ? 'siemp
 export function ListaPedidos({ contraparteDe, onAbrir, encabezado, vacio, accionVacio }) {
   const [filtro, setFiltro] = useState('activos');
   const [periodo, setPeriodo] = useState('siempre');
+  const [borrador, setBorrador] = useState(null);
   const [pedidos, setPedidos] = useState(null);
   const [error, setError] = useState(null);
   const [desdeCache, setDesdeCache] = useState(false);
@@ -36,45 +37,59 @@ export function ListaPedidos({ contraparteDe, onAbrir, encabezado, vacio, accion
   const [pagina, setPagina] = useState(1);
   const [hayMas, setHayMas] = useState(false);
   const [cargandoMas, setCargandoMas] = useState(false);
+  const turno = useRef(0);
+  const masEnCurso = useRef(null);
   const consultaDe = (f, p, n) => {
     const desde = p && p !== 'siempre' ? haceDias(Number(p)) : undefined;
     return { estado: f, ...(desde ? { desde } : {}), ...(n > 1 ? { pagina: n } : {}) };
   };
 
   const cargarMas = async () => {
-    if (!hayMas || cargandoMas || desdeCache) return;
+    const actual = turno.current;
+    if (!hayMas || cargando || masEnCurso.current === actual || desdeCache) return;
+    masEnCurso.current = actual;
     setCargandoMas(true);
     try {
       const r = await api.pedidos(consultaDe(filtro, periodo, pagina + 1));
+      guardarPedidos(r.pedidos).catch(() => {});
+      if (actual !== turno.current) return;
       setPedidos((previos) => {
         const vistos = new Set((previos || []).map((x) => x.id));
         return [...(previos || []), ...r.pedidos.filter((x) => !vistos.has(x.id))];
       });
-      guardarPedidos(r.pedidos).catch(() => {});
       setPagina(pagina + 1);
       setHayMas(!!r.hayMas);
     } catch (err) {
-      setError(mensajeDeError(err));
+      if (actual === turno.current) setError(mensajeDeError(err));
     } finally {
-      setCargandoMas(false);
+      if (actual === turno.current) {
+        masEnCurso.current = null;
+        setCargandoMas(false);
+      }
     }
   };
 
   const cargar = useCallback(async (f, p) => {
+    const actual = ++turno.current;
     setCargando(true);
+    setCargandoMas(false);
     const desde = p && p !== 'siempre' ? haceDias(Number(p)) : undefined;
     try {
       const r = await api.pedidos(desde ? { estado: f, desde } : f);
+      guardarPedidos(r.pedidos).catch(() => {});
+      if (actual !== turno.current) return;
       setPedidos(r.pedidos);
       setPagina(1);
       setHayMas(!!r.hayMas);
-      guardarPedidos(r.pedidos).catch(() => {});
       setError(null);
       setDesdeCache(false);
     } catch (err) {
+      if (actual !== turno.current) return;
       // CU-15 / CU-17: sin señal se muestran los pedidos guardados en el teléfono.
       if (err.codigo === 'SIN_CONEXION') {
-        setPedidos(await pedidosLocal({ grupo: f, desde }).catch(() => []));
+        const locales = await pedidosLocal({ grupo: f, desde }).catch(() => []);
+        if (actual !== turno.current) return;
+        setPedidos(locales);
         setHayMas(false);
         setDesdeCache(true);
         setError(null);
@@ -82,7 +97,7 @@ export function ListaPedidos({ contraparteDe, onAbrir, encabezado, vacio, accion
         setError(mensajeDeError(err));
       }
     } finally {
-      setCargando(false);
+      if (actual === turno.current) setCargando(false);
     }
   }, []);
 
@@ -91,6 +106,17 @@ export function ListaPedidos({ contraparteDe, onAbrir, encabezado, vacio, accion
     cargar(filtro, periodo);
   // eslint-disable-next-line react-hooks/exhaustive-deps -- versionPedidos solo dispara la recarga
   }, [cargar, filtro, periodo, versionPedidos]));
+
+  const cambiar = (fn) => (valor) => {
+    ++turno.current;
+    setPedidos(null);
+    setHayMas(false);
+    fn(valor);
+  };
+  const cambiarPeriodo = (valor) => { if (periodo !== valor) cambiar(setPeriodo)(valor); };
+  const criterios = periodo === 'siempre' ? [] : [{
+    id: 'fecha', texto: OPCIONES_PERIODO.find((p) => p.valor === periodo).texto, quitar: () => cambiarPeriodo('siempre'),
+  }];
 
   return (
     <FlatList
@@ -104,19 +130,27 @@ export function ListaPedidos({ contraparteDe, onAbrir, encabezado, vacio, accion
           {encabezado}
           {desdeCache ? <AvisoSinSenal /> : null}
           {error ? <Aviso tipo="sinSenal" mensaje={error} /> : null}
-          <Opciones etiqueta="Mostrar" opciones={FILTROS} valor={filtro} onCambiar={setFiltro} />
-          <Opciones etiqueta="Fecha" opciones={OPCIONES_PERIODO} valor={periodo} onCambiar={setPeriodo} testID="filtro-periodo" />
+          <BarraFiltros principal={<SelectorFiltro etiqueta="Estado de los pedidos" opciones={FILTROS} valor={filtro}
+            onCambiar={(valor) => { if (valor !== filtro) cambiar(setFiltro)(valor); }} />}
+            criterios={criterios} onAbrir={() => setBorrador(periodo)} />
+          {borrador !== null ? (
+            <PanelFiltros testID="filtro-periodo" onCerrar={() => setBorrador(null)} onLimpiar={() => setBorrador('siempre')}
+              onAplicar={() => { cambiarPeriodo(borrador); setBorrador(null); }}>
+              <RadiosFiltro etiqueta="Fecha del pedido" opciones={OPCIONES_PERIODO} valor={borrador} onCambiar={setBorrador} />
+            </PanelFiltros>
+          ) : null}
         </>
       )}
       renderItem={({ item }) => <TarjetaPedido pedido={item} contraparte={contraparteDe(item)} onPress={() => onAbrir(item)} />}
-      ListFooterComponent={<CargarMas hayMas={hayMas && !desdeCache} cargando={cargandoMas} onPress={cargarMas} />}
-      ListEmptyComponent={pedidos ? (
+      ListFooterComponent={<CargarMas hayMas={hayMas && !cargando && !desdeCache} cargando={cargandoMas} onPress={cargarMas} />}
+      ListEmptyComponent={pedidos && !cargando && !error ? (
         <EstadoVacio
           testID="pedidos-vacio"
           icono="pedidos"
           titulo={periodo !== 'siempre' ? 'No hay pedidos en ese periodo.' : filtro === 'activos' ? vacio : filtro === 'finalizados' ? 'Aún no hay pedidos entregados o cancelados.' : 'Todavía no hay pedidos.'}
         >
-          {accionVacio && filtro !== 'finalizados' ? <BotonGrande titulo={accionVacio.titulo} icono={accionVacio.icono} onPress={accionVacio.onPress} /> : null}
+          {periodo !== 'siempre' ? <BotonGrande titulo="Quitar filtros de fecha" variante="secundario" onPress={() => cambiarPeriodo('siempre')} /> : null}
+          {accionVacio && filtro !== 'finalizados' && periodo === 'siempre' ? <BotonGrande titulo={accionVacio.titulo} icono={accionVacio.icono} onPress={accionVacio.onPress} /> : null}
         </EstadoVacio>
       ) : null}
     />

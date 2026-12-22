@@ -75,6 +75,23 @@ describe('Driver de fotos en Amazon S3 (AGRO-16)', () => {
     expect(s3.urlPublica(CLAVE)).toBe(`https://fotos.ejemplo.org/${CLAVE}`);
   });
 
+  test('AT-15-001: con un servicio compatible (Neon Object Storage) el SDK real usa rutas, no subdominios', async () => {
+    const { S3Client } = require('@aws-sdk/client-s3');
+    const { opcionesCliente } = require('../../src/almacenamiento/fotos-s3');
+    const endpoint = 'https://br-ejemplo.storage.c-1.us-east-1.aws.neon.tech';
+    expect(opcionesCliente({ region: 'us-east-1', endpoint })).toMatchObject({ endpoint, forcePathStyle: true, requestChecksumCalculation: 'WHEN_REQUIRED' });
+    expect(opcionesCliente({ region: 'us-east-1' })).not.toHaveProperty('forcePathStyle'); // Amazon S3 sigue igual
+
+    // Petición real del SDK, interceptada antes de firmarse y enviarse (sin red ni credenciales).
+    const cliente = new S3Client({ ...opcionesCliente({ region: 'us-east-1', endpoint }), credentials: { accessKeyId: 'x', secretAccessKey: 'y' } });
+    let peticion;
+    cliente.middlewareStack.add(() => async (args) => { peticion = args.request; return { output: { $metadata: {} } }; }, { step: 'build', priority: 'low' });
+    const s3 = createAlmacenFotosS3({ bucket: 'agrotech-fotos', region: 'us-east-1', endpoint, urlBase: `${endpoint}/agrotech-fotos`, cliente });
+    await s3.guardar(CLAVE, Buffer.from([0xff, 0xd8, 0xff]), 'image/jpeg');
+    expect(peticion.hostname).toBe('br-ejemplo.storage.c-1.us-east-1.aws.neon.tech');
+    expect(peticion.path).toBe(`/agrotech-fotos/${CLAVE}`);
+  });
+
   test('AT-11-001: con un servicio compatible y sin FOTOS_URL_BASE no arranca', () => {
     expect(() => createAlmacenFotosS3({ bucket: 'b', region: 'auto', endpoint: 'https://cuenta.r2.cloudflarestorage.com' }))
       .toThrow('FOTOS_URL_BASE');
