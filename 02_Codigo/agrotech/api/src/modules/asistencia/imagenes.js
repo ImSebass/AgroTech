@@ -2,13 +2,10 @@
 
 const fs = require('node:fs/promises');
 const path = require('node:path');
-const { createRequire } = require('node:module');
+const Jimp = require('jimp-compact');
 const { createAlmacenFotosLocal } = require('../../almacenamiento/fotos-local');
 const { validarFotos } = require('../productos/productos.validacion');
 const { ErrorProveedor } = require('./proveedores');
-
-// Se usa el decodificador que ya viene con las herramientas locales de Expo.
-const desdeExpo = createRequire(path.resolve(__dirname, '../../../../app/package.json'));
 
 function dimensiones(bytes) {
   const firmaPng = '89504e470d0a1a0a';
@@ -37,7 +34,6 @@ async function normalizar(bytes, limites, recorte = 0) {
   const [ancho, alto] = dimensiones(bytes);
   if (!ancho || !alto || ancho > 2048 || alto > 2048 || ancho * alto > 4_000_000) throw new ErrorProveedor('invalida');
   try {
-    const Jimp = desdeExpo('jimp-compact');
     const imagen = await Jimp.read(bytes);
     if (recorte) {
       const x = Math.floor(ancho * recorte);

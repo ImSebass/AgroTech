@@ -7,6 +7,8 @@
 - **Saltos de línea:** `.gitattributes` fija LF en todos los archivos de texto, salvo los scripts de Windows.
 - **Comprobación de la demostración:** la descarga del paquete de Expo respeta su plazo de 8 minutos. Antes se cortaba a los 5
   en equipos con poca memoria.
+- **API independiente de la app:** `jimp-compact` pasa a ser dependencia de la API. Antes se tomaba de `app/node_modules`, y la
+  asistencia de portadas respondía 503 si solo estaba instalada la API.
 - **Documentación:** guía única del entorno para Linux y Windows. Se añaden las entregas académicas y la sustentación
   (`01_Documentacion`) y los informes de pruebas (`03_Pruebas_del_Sistema`). Las capturas por fase pasan de `docs/` a
   `01_Documentacion/08_Evidencias_por_fase`.
